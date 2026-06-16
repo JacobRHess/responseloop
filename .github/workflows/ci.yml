@@ -41,12 +41,14 @@ jobs:
       - run: uv sync --frozen
       - name: Replay every case and fail on an unexpected finding
         run: uv run responseloop investigate
-      - name: Render reports
+      - name: Render reports and coverage dashboard
         run: |
           mkdir -p build
           for case in $(uv run responseloop list | cut -f1); do
             uv run responseloop report --case "$case" --format html --out "build/$case.html"
           done
+          uv run responseloop coverage --layer build/coverage.json --html build/index.html
+          uv run responseloop correlate --out build/campaigns.md
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: incident-reports

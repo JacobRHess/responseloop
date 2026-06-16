@@ -24,8 +24,9 @@ case.yaml + evidence/  ->  models.load_case  ->  analyze.investigate  ->  report
 | `report.py` | Render a Markdown or HTML incident report (no wall-clock, fully deterministic). |
 | `export.py` | Turn confirmed, `ioc`-flagged indicators into deterministic Sigma rules. |
 | `correlate.py` | Link cases that share a network pivot into intrusion campaigns. |
+| `coverage.py` | ATT&CK Navigator layer and an HTML index linking every case report. |
 | `acquire.py` | Copy evidence out of a live purpleloop victim container (the coupling seam). |
-| `cli.py` | `list` / `investigate` / `report` / `export` / `correlate` / `acquire`. |
+| `cli.py` | `list` / `investigate` / `report` / `export` / `correlate` / `coverage` / `acquire`. |
 
 ## Case format
 

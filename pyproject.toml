@@ -1,6 +1,6 @@
 [project]
 name = "responseloop"
-version = "0.6.0"
+version = "0.7.0"
 description = "CI-validated DFIR: investigate emulated attacks and prove the investigation recovers the attacker's footprint."
 requires-python = ">=3.11"
 dependencies = [
