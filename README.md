@@ -48,6 +48,7 @@ responseloop investigate                       # run every case, exit non-zero o
 responseloop investigate --case linux-privesc  # one case
 responseloop report --case linux-privesc --format html --out report.html
 responseloop export --case linux-persistence   # confirmed indicators as Sigma rules
+responseloop export --format stix               # ... or as a STIX 2.1 bundle
 responseloop correlate                         # link cases into intrusion campaigns
 responseloop coverage --html index.html        # ATT&CK coverage dashboard + report index
 ```
@@ -68,8 +69,10 @@ investigation feeds detection content back into the pipeline. Only findings the
 case marks `ioc: true` contribute, so the output is curated indicators (a payload
 path, an exfiltration address, C2 domains) rather than every artifact touched.
 The emitted `product: linux` / `product: zeek` logsources line up with
-purpleloop's Sigma-to-SPL pipeline, so the rules convert directly. Behavioural
-patterns like SSH fan-out stay as purpleloop detections, not atomic IOCs.
+purpleloop's Sigma-to-SPL pipeline, so the rules convert directly. The same
+indicators also export as a STIX 2.1 bundle (`--format stix`) for threat-intel
+platforms. Behavioural patterns like SSH fan-out stay as purpleloop detections,
+not atomic IOCs.
 
 ## Coupling to purpleloop
 

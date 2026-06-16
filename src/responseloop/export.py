@@ -1,16 +1,17 @@
-"""Export confirmed indicators as Sigma rules.
+"""Export confirmed indicators as Sigma rules or a STIX 2.1 bundle.
 
 Closes the loop back to the detection portfolio: indicators recovered during an
 investigation become detection content. Only IOCs from confirmed ``present``
 findings that the case author marked ``ioc: true`` are exported, so the output
 is curated indicators rather than every artifact the investigation touched.
 
-Output is deterministic: rule ids are uuid5 over (case id, surface) and there
-are no timestamps, so the Sigma can be golden-tested.
+Output is deterministic: ids are uuid5 over stable keys and timestamps are fixed,
+so both the Sigma and the STIX can be golden-tested.
 """
 
 from __future__ import annotations
 
+import json
 import uuid
 from typing import Any
 
@@ -18,9 +19,12 @@ import yaml
 
 from responseloop.analyze import CaseResult
 from responseloop.analyzers import IOC
+from responseloop.models import Case
 
-# Stable namespace so the same indicators always produce the same rule ids.
+# Stable namespace so the same indicators always produce the same ids.
 _NAMESPACE = uuid.UUID("6b3f2c1a-9d4e-5f60-8a7b-1c2d3e4f5a6b")
+# Fixed STIX timestamp so bundles are reproducible (these are illustrative IOCs).
+_STIX_TS = "2026-01-01T00:00:00.000Z"
 
 _HOST_TYPES = frozenset({"path", "command"})
 
@@ -97,3 +101,46 @@ def to_sigma(results: list[CaseResult]) -> str:
         return "# No exportable indicators in the selected case(s).\n"
     rendered = [yaml.safe_dump(doc, sort_keys=False, default_flow_style=False) for doc in docs]
     return "---\n".join(rendered)
+
+
+def _stix_pattern(ioc: IOC) -> str:
+    value = ioc.value.replace("\\", "\\\\").replace("'", "\\'")
+    if ioc.type == "ip":
+        return f"[ipv4-addr:value = '{value}']"
+    if ioc.type == "domain":
+        return f"[domain-name:value = '{value}']"
+    return f"[process:command_line LIKE '%{value}%']"  # path / command
+
+
+def _stix_indicator(case: Case, ioc: IOC) -> dict[str, Any]:
+    indicator_id = uuid.uuid5(_NAMESPACE, f"stix:{case.id}:{ioc.type}:{ioc.value}")
+    return {
+        "type": "indicator",
+        "spec_version": "2.1",
+        "id": f"indicator--{indicator_id}",
+        "created": _STIX_TS,
+        "modified": _STIX_TS,
+        "valid_from": _STIX_TS,
+        "name": f"{case.id} {ioc.type}: {ioc.value}",
+        "description": ioc.context or f"Recovered while investigating {case.id}.",
+        "indicator_types": ["malicious-activity"],
+        "pattern": _stix_pattern(ioc),
+        "pattern_type": "stix",
+        "external_references": [
+            {"source_name": "mitre-attack", "external_id": technique}
+            for technique in case.attack.techniques
+        ],
+    }
+
+
+def stix_bundle(results: list[CaseResult]) -> dict[str, Any]:
+    """Build a STIX 2.1 bundle of confirmed indicators across cases."""
+    ordered = sorted(results, key=lambda r: r.case.id)
+    objects = [_stix_indicator(r.case, ioc) for r in ordered for ioc in confirmed_iocs(r)]
+    bundle_id = uuid.uuid5(_NAMESPACE, "bundle:" + ",".join(r.case.id for r in ordered))
+    return {"type": "bundle", "id": f"bundle--{bundle_id}", "objects": objects}
+
+
+def to_stix(results: list[CaseResult]) -> str:
+    """Render confirmed indicators across cases as a STIX 2.1 bundle JSON."""
+    return json.dumps(stix_bundle(results), indent=2, sort_keys=True)
