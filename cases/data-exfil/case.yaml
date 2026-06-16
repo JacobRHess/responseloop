@@ -24,6 +24,7 @@ findings:
     analyzer: zeek_conn
     expect: present
     severity: high
+    ioc: true
     match:
       kind: bulk_outbound
 

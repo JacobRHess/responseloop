@@ -44,6 +44,8 @@ class ZeekDnsAnalyzer:
             if len(unique) < BEACON_MIN_QUERIES:
                 continue
             sample = sorted(unique)
+            # The C2 domains are the portable indicator; the beaconing host is
+            # an internal address recorded in fields, not an exportable IOC.
             iocs = tuple(
                 IOC(type="domain", value=q, context="c2 query") for q in sample[:_MAX_IOC_DOMAINS]
             )
@@ -54,7 +56,7 @@ class ZeekDnsAnalyzer:
                     summary=f"DNS beacon: {src} made {len(unique)} long unique queries",
                     source=evidence_name,
                     fields={"src_ip": src, "unique_long_queries": str(len(unique))},
-                    iocs=(*iocs, IOC(type="ip", value=src, context="beaconing host")),
+                    iocs=iocs,
                 )
             )
         return observations

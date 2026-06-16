@@ -22,8 +22,9 @@ case.yaml + evidence/  ->  models.load_case  ->  analyze.investigate  ->  report
 | `analyze.py` | Run analyzers, judge findings against expectation, dedupe IOCs. |
 | `timeline.py` | Merge observations into a deterministically ordered incident timeline. |
 | `report.py` | Render a Markdown or HTML incident report (no wall-clock, fully deterministic). |
+| `export.py` | Turn confirmed, `ioc`-flagged indicators into deterministic Sigma rules. |
 | `acquire.py` | Copy evidence out of a live purpleloop victim container (the coupling seam). |
-| `cli.py` | `list` / `investigate` / `report` / `acquire`. |
+| `cli.py` | `list` / `investigate` / `report` / `export` / `acquire`. |
 
 ## Case format
 
@@ -46,6 +47,7 @@ findings:
     analyzer: crontab          # optional: restrict to one analyzer's observations
     expect: present            # present | absent
     severity: high
+    ioc: true                  # optional: this finding's match yields an exportable indicator
     match:                     # at least one of contains / equals / kind
       kind: cron_entry
       field: command

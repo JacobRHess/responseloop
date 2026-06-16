@@ -9,6 +9,7 @@ from pathlib import Path
 
 from responseloop.acquire import AcquireError, acquire_case
 from responseloop.analyze import CaseResult, investigate
+from responseloop.export import to_sigma
 from responseloop.models import Case, CaseError, load_all_cases, load_case
 from responseloop.report import render_html, render_markdown
 
@@ -87,6 +88,22 @@ def _cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_export(args: argparse.Namespace) -> int:
+    cases_root = _cases_root(args.cases)
+    cases = (
+        [_load_one(cases_root, args.case)]
+        if args.case
+        else load_all_cases(cases_root, repo_root=cases_root.parent)
+    )
+    sigma = to_sigma([investigate(case) for case in cases])
+    if args.out:
+        Path(args.out).write_text(sigma, encoding="utf-8")
+        print(f"wrote {args.out}")
+    else:
+        print(sigma)
+    return 0
+
+
 def _cmd_acquire(args: argparse.Namespace) -> int:
     cases_root = _cases_root(args.cases)
     case = _load_one(cases_root, args.case)
@@ -115,6 +132,11 @@ def _build_parser() -> argparse.ArgumentParser:
     report_p.add_argument("--format", choices=("md", "html"), default="md")
     report_p.add_argument("--out", help="output file (default: stdout)")
     report_p.set_defaults(func=_cmd_report)
+
+    export_p = sub.add_parser("export", help="export confirmed indicators as Sigma rules")
+    export_p.add_argument("--case", help="a single case id (default: all)")
+    export_p.add_argument("--out", help="output file (default: stdout)")
+    export_p.set_defaults(func=_cmd_export)
 
     acquire_p = sub.add_parser("acquire", help="copy evidence from a live victim container")
     acquire_p.add_argument("--case", required=True)

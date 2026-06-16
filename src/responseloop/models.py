@@ -40,6 +40,7 @@ class Finding:
     expect: str
     severity: str
     matcher: Matcher
+    ioc: bool  # whether this finding's matched observation yields exportable indicators
 
 
 @dataclass(frozen=True)
@@ -156,6 +157,9 @@ def _parse_finding(data: dict[str, Any]) -> Finding:
     severity = data.get("severity", "medium")
     if not isinstance(severity, str):
         raise CaseError(f"finding {fid!r}: severity must be a string")
+    ioc = data.get("ioc", False)
+    if not isinstance(ioc, bool):
+        raise CaseError(f"finding {fid!r}: ioc must be a boolean")
     return Finding(
         id=fid,
         title=title,
@@ -163,6 +167,7 @@ def _parse_finding(data: dict[str, Any]) -> Finding:
         expect=expect,
         severity=severity,
         matcher=_parse_matcher(data, f"finding {fid!r}"),
+        ioc=ioc,
     )
 
 

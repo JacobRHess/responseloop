@@ -47,7 +47,18 @@ responseloop list                              # list investigation cases
 responseloop investigate                       # run every case, exit non-zero on a surprise
 responseloop investigate --case linux-privesc  # one case
 responseloop report --case linux-privesc --format html --out report.html
+responseloop export --case linux-persistence   # confirmed indicators as Sigma rules
 ```
+
+## Closing the loop: indicator export
+
+`export` turns the indicators a case *confirms* into Sigma rules, so an
+investigation feeds detection content back into the pipeline. Only findings the
+case marks `ioc: true` contribute, so the output is curated indicators (a payload
+path, an exfiltration address, C2 domains) rather than every artifact touched.
+The emitted `product: linux` / `product: zeek` logsources line up with
+purpleloop's Sigma-to-SPL pipeline, so the rules convert directly. Behavioural
+patterns like SSH fan-out stay as purpleloop detections, not atomic IOCs.
 
 ## Coupling to purpleloop
 
