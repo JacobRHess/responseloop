@@ -7,9 +7,10 @@ it into a shell, and keep memory bounded.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 # Hard ceiling so a malformed or maliciously large artifact cannot exhaust memory.
 MAX_ARTIFACT_BYTES = 8 * 1024 * 1024
@@ -67,3 +68,19 @@ def read_artifact(artifact: Path) -> str:
     if size > MAX_ARTIFACT_BYTES:
         raise ValueError(f"{artifact.name}: {size} bytes exceeds {MAX_ARTIFACT_BYTES} limit")
     return artifact.read_text(encoding="utf-8", errors="replace")
+
+
+def read_json_lines(artifact: Path) -> list[dict[str, Any]]:
+    """Read newline-delimited JSON objects (Zeek logs), skipping malformed lines."""
+    records: list[dict[str, Any]] = []
+    for line in read_artifact(artifact).splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        try:
+            obj = json.loads(stripped)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict):
+            records.append(obj)
+    return records

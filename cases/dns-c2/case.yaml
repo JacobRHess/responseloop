@@ -1,0 +1,38 @@
+id: dns-c2
+title: DNS command-and-control beacon
+evidence_year: 2026
+summary: >-
+  One host issued a steady stream of long, unique DNS queries to a single parent
+  domain, the signature of data encoded in subdomains for command-and-control.
+  This investigation confirms the beacon and recovers the host and queried names.
+
+attack:
+  scenario: dns-c2
+  techniques:
+    - T1071.004
+
+evidence:
+  - name: zeek_dns
+    analyzer: zeek_dns
+    path: evidence/dns.log
+    source: /lab/data/zeek/dns.log
+
+findings:
+  - id: dns-beacon
+    title: DNS beaconing from an internal host
+    analyzer: zeek_dns
+    expect: present
+    severity: high
+    match:
+      kind: dns_beacon
+
+response:
+  containment:
+    - Sinkhole or block the parent domain and isolate the beaconing host.
+  eradication:
+    - Locate and remove the implant driving the queries.
+  recovery:
+    - Rebuild the host if the implant cannot be cleanly removed.
+  lessons:
+    - Alert on many long, unique subdomain queries to a single parent domain.
+    - Baseline normal DNS query length and entropy per host.

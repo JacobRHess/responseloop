@@ -1,0 +1,39 @@
+id: data-exfil
+title: Bulk data exfiltration over the network
+evidence_year: 2026
+summary: >-
+  Connection records show one internal host pushing over twelve megabytes to a
+  single external address across a short window, consistent with exfiltration of
+  the previously staged archive. This investigation confirms the bulk outbound
+  transfer and recovers the destination address.
+
+attack:
+  scenario: data-exfil
+  techniques:
+    - T1048.003
+
+evidence:
+  - name: zeek_conn
+    analyzer: zeek_conn
+    path: evidence/conn.log
+    source: /lab/data/zeek/conn.log
+
+findings:
+  - id: bulk-outbound
+    title: Bulk outbound transfer to an external host
+    analyzer: zeek_conn
+    expect: present
+    severity: high
+    match:
+      kind: bulk_outbound
+
+response:
+  containment:
+    - Block egress to the destination address and isolate the source host.
+  eradication:
+    - Identify and remove the staging archive and the process that sent it.
+  recovery:
+    - Assess what data left the network and engage data-owner notification.
+  lessons:
+    - Alert on sustained outbound byte volume to low-reputation destinations.
+    - Correlate exfiltration with prior archive-staging activity on the host.

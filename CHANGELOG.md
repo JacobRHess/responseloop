@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+Network-forensic coverage (P3).
+
+- New `zeek_conn` and `zeek_dns` analyzers that parse Zeek JSON logs and emit
+  aggregated observations: bulk outbound transfer, SSH lateral fan-out, and DNS
+  beaconing.
+- Three network cases coupled to purpleloop scenarios: `data-exfil` (T1048.003),
+  `lateral-movement-ssh` (T1021.004), and `dns-c2` (T1071.004).
+- Shared `read_json_lines` reader for newline-delimited JSON evidence.
+
+Now 8 cases across 8 ATT&CK techniques, host and network.
+
 ## 0.2.0 (unreleased)
 
 Broaden host-forensic coverage (P2).
