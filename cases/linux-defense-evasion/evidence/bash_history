@@ -1,0 +1,8 @@
+#1780848000
+cat /dev/null > /var/log/auth.log
+#1780848010
+journalctl --rotate
+#1780848020
+journalctl --vacuum-time=1s
+#1780848030
+history -c

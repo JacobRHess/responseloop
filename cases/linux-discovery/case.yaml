@@ -1,0 +1,59 @@
+id: linux-discovery
+title: Linux host and account discovery
+evidence_year: 2026
+summary: >-
+  Shortly after logging in over SSH as the analyst account, the attacker
+  enumerated local users by reading /etc/passwd and running getent and lastlog.
+  This investigation confirms the account-discovery activity and the remote
+  source of the session.
+
+attack:
+  scenario: linux-discovery
+  techniques:
+    - T1087.001
+
+evidence:
+  - name: bash_history
+    analyzer: bash_history
+    path: evidence/bash_history
+    source: /home/analyst/.bash_history
+  - name: auth_log
+    analyzer: auth_log
+    path: evidence/auth.log
+    source: /var/log/auth.log
+
+findings:
+  - id: account-enumeration
+    title: Local account enumeration via getent
+    analyzer: bash_history
+    expect: present
+    severity: medium
+    match:
+      field: command
+      contains: getent passwd
+  - id: passwd-read
+    title: /etc/passwd read directly
+    analyzer: bash_history
+    expect: present
+    severity: medium
+    match:
+      field: command
+      contains: /etc/passwd
+  - id: remote-ssh-source
+    title: Session originated from a remote host
+    analyzer: auth_log
+    expect: present
+    severity: low
+    match:
+      kind: ssh_login
+
+response:
+  containment:
+    - No containment required for discovery alone; correlate with later activity.
+  eradication:
+    - None; discovery leaves no artifact to remove.
+  recovery:
+    - None.
+  lessons:
+    - Treat bursts of account enumeration as an early-stage signal and pivot to
+      the same session's later commands.

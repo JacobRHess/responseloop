@@ -1,0 +1,12 @@
+#1780837200
+whoami
+#1780837210
+id
+#1780837220
+getent passwd
+#1780837230
+cat /etc/passwd
+#1780837240
+lastlog
+#1780837255
+cut -d: -f1 /etc/passwd

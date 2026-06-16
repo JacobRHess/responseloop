@@ -4,13 +4,36 @@ from __future__ import annotations
 
 import textwrap
 
+import pytest
+
 from conftest import CASES_ROOT, REPO_ROOT, CaseBuilder
 from responseloop.analyze import investigate
-from responseloop.models import load_case
+from responseloop.models import Case, load_all_cases, load_case
 
 
 def _shipped(name: str) -> object:
     return load_case(CASES_ROOT / name, repo_root=REPO_ROOT)
+
+
+@pytest.mark.parametrize(
+    "case",
+    load_all_cases(CASES_ROOT, repo_root=REPO_ROOT),
+    ids=lambda c: c.id,
+)
+def test_every_shipped_case_passes(case: Case) -> None:
+    assert investigate(case).ok
+
+
+def test_defense_evasion_detects_tampering() -> None:
+    result = investigate(_shipped("linux-defense-evasion"))  # type: ignore[arg-type]
+    fr = {f.finding.id: f for f in result.findings}["no-surviving-logins"]
+    assert fr.passed
+    assert not fr.matched
+
+
+def test_data_collection_finds_staged_archive() -> None:
+    result = investigate(_shipped("data-collection"))  # type: ignore[arg-type]
+    assert "/tmp/.cache/loot.tar.gz" in {ioc.value for ioc in result.iocs}
 
 
 def test_persistence_case_passes() -> None:

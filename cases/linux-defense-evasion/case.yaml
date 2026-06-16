@@ -1,0 +1,61 @@
+id: linux-defense-evasion
+title: Clearing Linux logs
+evidence_year: 2026
+summary: >-
+  The attacker truncated /var/log/auth.log and vacuumed the systemd journal to
+  destroy evidence of the session. Shell history still records the clearing
+  commands, and the recovered auth.log contains no surviving login records,
+  which is itself the tell-tale of tampering.
+
+attack:
+  scenario: linux-defense-evasion
+  techniques:
+    - T1070.002
+
+evidence:
+  - name: bash_history
+    analyzer: bash_history
+    path: evidence/bash_history
+    source: /home/analyst/.bash_history
+  - name: auth_log
+    analyzer: auth_log
+    path: evidence/auth.log
+    source: /var/log/auth.log
+
+findings:
+  - id: auth-log-truncated
+    title: auth.log truncated from the shell
+    analyzer: bash_history
+    expect: present
+    severity: high
+    match:
+      field: command
+      contains: /var/log/auth.log
+  - id: journal-vacuumed
+    title: systemd journal vacuumed
+    analyzer: bash_history
+    expect: present
+    severity: high
+    match:
+      field: command
+      contains: --vacuum
+  - id: no-surviving-logins
+    title: No SSH login records survive in auth.log (consistent with clearing)
+    analyzer: auth_log
+    expect: absent
+    severity: high
+    match:
+      kind: ssh_login
+
+response:
+  containment:
+    - Preserve a forensic copy of the host before further interaction.
+    - Pull authentication evidence from the central log collector, not the host.
+  eradication:
+    - None on the host; the local logs are already destroyed.
+  recovery:
+    - Restore log integrity monitoring and confirm forwarding to a remote sink.
+  lessons:
+    - Forward auth and journal logs off-host in real time so local clearing
+      cannot erase the record.
+    - Alert on truncation of /var/log files and on journalctl --vacuum usage.

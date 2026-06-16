@@ -1,0 +1,6 @@
+#1780843200
+mkdir -p /tmp/.cache
+#1780843210
+tar czf /tmp/.cache/loot.tar.gz /home/analyst/Documents
+#1780843230
+du -h /tmp/.cache/loot.tar.gz
