@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.1 (unreleased)
+
+Hardening and cleanup from a correctness/security/quality audit.
+
+- Fix a ReDoS in the auth.log sudo parser: a colon-bearing line without
+  `COMMAND=` no longer drives quadratic backtracking (gated on a substring
+  check first).
+- Reject non-finite JSON (`NaN`/`Infinity`) in Zeek evidence and coerce numbers
+  through `as_number`, so a hostile log can neither break deterministic timeline
+  ordering nor crash report rendering.
+- Cap per-line length (`MAX_LINE_CHARS`) so a single huge line cannot amplify
+  parsing cost.
+- Reject empty-string matchers (`contains: ""`) that would silently always match.
+- Accept string-typed `dest_port` in Zeek conn logs.
+- Hoist the shared `PATH_TOKEN` regex and `as_number` helper into `base.py`
+  (were duplicated); fix the stale `IOC.type` comment.
+
 ## 0.4.0 (unreleased)
 
 Indicator export — close the loop back to detection (P4).

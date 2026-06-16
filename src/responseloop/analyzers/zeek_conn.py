@@ -10,16 +10,17 @@ from __future__ import annotations
 
 from collections import defaultdict
 from pathlib import Path
-from typing import Any
 
-from responseloop.analyzers.base import IOC, AnalyzeContext, Observation, read_json_lines
+from responseloop.analyzers.base import (
+    IOC,
+    AnalyzeContext,
+    Observation,
+    as_number,
+    read_json_lines,
+)
 
 EXFIL_BYTES = 10_000_000
 FANOUT_MIN_TARGETS = 3
-
-
-def _num(value: Any) -> float | None:
-    return float(value) if isinstance(value, (int, float)) else None
 
 
 class ZeekConnAnalyzer:
@@ -36,13 +37,13 @@ class ZeekConnAnalyzer:
             dst = record.get("dest_ip")
             if not isinstance(src, str) or not isinstance(dst, str):
                 continue
-            ts = _num(record.get("ts"))
-            sent = _num(record.get("orig_bytes"))
+            ts = as_number(record.get("ts"))
+            sent = as_number(record.get("orig_bytes"))
             if sent is not None:
                 bytes_out[(src, dst)] += sent
                 if ts is not None:
                     pair_ts[(src, dst)].append(ts)
-            if record.get("service") == "ssh" or record.get("dest_port") == 22:
+            if record.get("service") == "ssh" or record.get("dest_port") in (22, "22"):
                 ssh_targets[src].add(dst)
                 if ts is not None:
                     ssh_ts[src].append(ts)

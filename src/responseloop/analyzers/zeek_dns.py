@@ -8,17 +8,18 @@ from __future__ import annotations
 
 from collections import defaultdict
 from pathlib import Path
-from typing import Any
 
-from responseloop.analyzers.base import IOC, AnalyzeContext, Observation, read_json_lines
+from responseloop.analyzers.base import (
+    IOC,
+    AnalyzeContext,
+    Observation,
+    as_number,
+    read_json_lines,
+)
 
 LONG_QUERY_LEN = 40
 BEACON_MIN_QUERIES = 5
 _MAX_IOC_DOMAINS = 5
-
-
-def _num(value: Any) -> float | None:
-    return float(value) if isinstance(value, (int, float)) else None
 
 
 class ZeekDnsAnalyzer:
@@ -35,7 +36,7 @@ class ZeekDnsAnalyzer:
                 continue
             if len(query) >= LONG_QUERY_LEN:
                 queries[src].add(query)
-                ts = _num(record.get("ts"))
+                ts = as_number(record.get("ts"))
                 if ts is not None:
                     stamps[src].append(ts)
 

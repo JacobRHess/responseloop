@@ -94,6 +94,13 @@ def test_empty_matcher_rejected(make_case: CaseBuilder) -> None:
         load_case(case_dir, repo_root)
 
 
+def test_empty_contains_rejected(make_case: CaseBuilder) -> None:
+    bad = _VALID.replace("contains: crontab", 'contains: ""')
+    case_dir, repo_root = make_case(bad, {"evidence/bash_history": "id\n"})
+    with pytest.raises(CaseError, match="non-empty string"):
+        load_case(case_dir, repo_root)
+
+
 def test_missing_evidence_file_rejected(make_case: CaseBuilder) -> None:
     case_dir, repo_root = make_case(_VALID, {})
     with pytest.raises(CaseError, match="does not exist"):
