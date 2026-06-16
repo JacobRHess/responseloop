@@ -7,15 +7,9 @@ Output is a pure function of the case + result — no wall-clock, no environment
 from __future__ import annotations
 
 import html
-from datetime import UTC, datetime
 
 from responseloop.analyze import CaseResult, FindingResult
-
-
-def _fmt_ts(ts: float | None) -> str:
-    if ts is None:
-        return "(undated)"
-    return datetime.fromtimestamp(ts, tz=UTC).strftime("%Y-%m-%d %H:%M:%SZ")
+from responseloop.timeline import format_timestamp as _fmt_ts
 
 
 def _verdict(fr: FindingResult) -> str:
