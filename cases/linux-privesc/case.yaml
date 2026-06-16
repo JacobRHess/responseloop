@@ -32,6 +32,7 @@ findings:
     analyzer: suid
     expect: present
     severity: high
+    ioc: true
     match:
       kind: suid_binary
       field: path

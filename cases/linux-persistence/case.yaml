@@ -32,6 +32,7 @@ findings:
     analyzer: crontab
     expect: present
     severity: high
+    ioc: true
     match:
       kind: cron_entry
       field: command

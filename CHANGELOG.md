@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+Indicator export — close the loop back to detection (P4).
+
+- New `export` command renders confirmed indicators as Sigma rules.
+- Findings opt in with `ioc: true`; only confirmed `present` findings so flagged
+  contribute, keeping the output curated (payload paths, exfil address, C2
+  domains) rather than every observed artifact.
+- Emitted `product: linux` / `product: zeek` logsources match purpleloop's
+  Sigma-to-SPL pipeline. Deterministic rule ids via uuid5.
+
 ## 0.3.0 (unreleased)
 
 Network-forensic coverage (P3).

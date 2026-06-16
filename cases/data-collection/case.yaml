@@ -27,6 +27,7 @@ findings:
     analyzer: file_listing
     expect: present
     severity: high
+    ioc: true
     match:
       kind: file_entry
       field: path

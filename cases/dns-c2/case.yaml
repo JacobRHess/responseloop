@@ -23,6 +23,7 @@ findings:
     analyzer: zeek_dns
     expect: present
     severity: high
+    ioc: true
     match:
       kind: dns_beacon
 
