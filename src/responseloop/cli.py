@@ -9,6 +9,7 @@ from pathlib import Path
 
 from responseloop.acquire import AcquireError, acquire_case
 from responseloop.analyze import CaseResult, investigate
+from responseloop.correlate import correlate, render_campaigns
 from responseloop.export import to_sigma
 from responseloop.models import Case, CaseError, load_all_cases, load_case
 from responseloop.report import render_html, render_markdown
@@ -104,6 +105,19 @@ def _cmd_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_correlate(args: argparse.Namespace) -> int:
+    cases_root = _cases_root(args.cases)
+    cases = load_all_cases(cases_root, repo_root=cases_root.parent)
+    campaigns = correlate([investigate(case) for case in cases])
+    rendered = render_campaigns(campaigns)
+    if args.out:
+        Path(args.out).write_text(rendered, encoding="utf-8")
+        print(f"wrote {args.out}")
+    else:
+        print(rendered)
+    return 0
+
+
 def _cmd_acquire(args: argparse.Namespace) -> int:
     cases_root = _cases_root(args.cases)
     case = _load_one(cases_root, args.case)
@@ -137,6 +151,10 @@ def _build_parser() -> argparse.ArgumentParser:
     export_p.add_argument("--case", help="a single case id (default: all)")
     export_p.add_argument("--out", help="output file (default: stdout)")
     export_p.set_defaults(func=_cmd_export)
+
+    correlate_p = sub.add_parser("correlate", help="link cases into intrusion campaigns")
+    correlate_p.add_argument("--out", help="output file (default: stdout)")
+    correlate_p.set_defaults(func=_cmd_correlate)
 
     acquire_p = sub.add_parser("acquire", help="copy evidence from a live victim container")
     acquire_p.add_argument("--case", required=True)

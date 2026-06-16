@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0 (unreleased)
+
+Campaign correlation (P7).
+
+- New `correlate` command links cases that share a network pivot (attacker or
+  victim IP, C2 domain) into intrusion campaigns, with a merged cross-case
+  timeline that tracks each event's case of origin.
+- Correlation is evidence-driven: across the shipped suite, seven investigations
+  collapse into a single intrusion while the benign baseline and self-contained
+  cases stay separate.
+- Factored the timeline sort key and timestamp formatter into `timeline.py`
+  (shared by report and correlate).
+
 ## 0.5.0 (unreleased)
 
 Complete purpleloop scenario parity (P6).

@@ -48,7 +48,17 @@ responseloop investigate                       # run every case, exit non-zero o
 responseloop investigate --case linux-privesc  # one case
 responseloop report --case linux-privesc --format html --out report.html
 responseloop export --case linux-persistence   # confirmed indicators as Sigma rules
+responseloop correlate                         # link cases into intrusion campaigns
 ```
+
+## Correlating an intrusion
+
+Each case is investigated alone, but real intrusions span several. `correlate`
+links cases that share a network pivot (an attacker or victim IP, a C2 domain)
+into campaigns and merges their events into one timeline, so the suite reads as
+one story instead of ten unrelated incidents. The link is evidence-driven: it
+exists only when two cases genuinely share an observed indicator, so the benign
+baseline and self-contained cases stay separate.
 
 ## Closing the loop: indicator export
 
