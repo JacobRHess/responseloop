@@ -71,6 +71,9 @@ running container so it can be sanitized and committed as a fixture.
 | `linux-privesc` | T1548.001 | setuid shell dropped in a user cache directory |
 | `data-collection` | T1560.001 | data staged in a hidden archive for exfiltration |
 | `linux-defense-evasion` | T1070.002 | log clearing, detected by the records that no longer survive |
+| `data-exfil` | T1048.003 | bulk outbound transfer reconstructed from Zeek conn logs |
+| `lateral-movement-ssh` | T1021.004 | SSH fan-out to multiple internal hosts |
+| `dns-c2` | T1071.004 | DNS beaconing in long, unique subdomain queries |
 
 ## Roadmap
 

@@ -13,6 +13,8 @@ from responseloop.analyzers.bash_history import BashHistoryAnalyzer
 from responseloop.analyzers.crontab import CrontabAnalyzer
 from responseloop.analyzers.file_listing import FileListingAnalyzer
 from responseloop.analyzers.suid import SuidAnalyzer
+from responseloop.analyzers.zeek_conn import ZeekConnAnalyzer
+from responseloop.analyzers.zeek_dns import ZeekDnsAnalyzer
 
 ANALYZERS: dict[str, Analyzer] = {
     a.name: a
@@ -22,6 +24,8 @@ ANALYZERS: dict[str, Analyzer] = {
         CrontabAnalyzer(),
         FileListingAnalyzer(),
         SuidAnalyzer(),
+        ZeekConnAnalyzer(),
+        ZeekDnsAnalyzer(),
     )
 }
 

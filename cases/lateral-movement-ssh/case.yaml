@@ -1,0 +1,40 @@
+id: lateral-movement-ssh
+title: SSH lateral movement (internal fan-out)
+evidence_year: 2026
+summary: >-
+  One internal host opened SSH sessions to four other internal hosts in quick
+  succession, a fan-out pattern consistent with lateral movement from a foothold.
+  This investigation confirms the fan-out and recovers the set of targets.
+
+attack:
+  scenario: lateral-movement-ssh
+  techniques:
+    - T1021.004
+
+evidence:
+  - name: zeek_conn
+    analyzer: zeek_conn
+    path: evidence/conn.log
+    source: /lab/data/zeek/conn.log
+
+findings:
+  - id: ssh-fanout
+    title: SSH fan-out to multiple internal hosts
+    analyzer: zeek_conn
+    expect: present
+    severity: high
+    match:
+      kind: ssh_fanout
+
+response:
+  containment:
+    - Disable the source host's SSH access and revoke any reused keys.
+    - Triage each target host for follow-on activity.
+  eradication:
+    - Remove attacker-placed keys and sessions across the fan-out targets.
+  recovery:
+    - Rotate credentials and keys used across the affected hosts.
+  lessons:
+    - Alert when one host initiates SSH to several distinct internal hosts in a
+      short window.
+    - Segment internal SSH access so a single foothold cannot reach many hosts.

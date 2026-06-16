@@ -1,0 +1,5 @@
+{"ts": 1780847000, "uid": "L1", "src_ip": "10.0.0.5", "dest_ip": "10.0.0.11", "dest_port": 22, "proto": "tcp", "service": "ssh", "orig_bytes": 4200, "resp_bytes": 5300}
+{"ts": 1780847010, "uid": "L2", "src_ip": "10.0.0.5", "dest_ip": "10.0.0.12", "dest_port": 22, "proto": "tcp", "service": "ssh", "orig_bytes": 4100, "resp_bytes": 5200}
+{"ts": 1780847020, "uid": "L3", "src_ip": "10.0.0.5", "dest_ip": "10.0.0.13", "dest_port": 22, "proto": "tcp", "service": "ssh", "orig_bytes": 3900, "resp_bytes": 5000}
+{"ts": 1780847030, "uid": "L4", "src_ip": "10.0.0.5", "dest_ip": "10.0.0.14", "dest_port": 22, "proto": "tcp", "service": "ssh", "orig_bytes": 4000, "resp_bytes": 5100}
+{"ts": 1780847040, "uid": "L5", "src_ip": "10.0.0.5", "dest_ip": "10.0.0.1", "dest_port": 443, "proto": "tcp", "service": "ssl", "orig_bytes": 800, "resp_bytes": 900}

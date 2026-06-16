@@ -36,6 +36,15 @@ def test_data_collection_finds_staged_archive() -> None:
     assert "/tmp/.cache/loot.tar.gz" in {ioc.value for ioc in result.iocs}
 
 
+def test_network_cases_recover_iocs() -> None:
+    exfil = investigate(_shipped("data-exfil"))  # type: ignore[arg-type]
+    assert "203.0.113.9" in {ioc.value for ioc in exfil.iocs}
+    lateral = investigate(_shipped("lateral-movement-ssh"))  # type: ignore[arg-type]
+    assert "10.0.0.14" in {ioc.value for ioc in lateral.iocs}
+    dns = investigate(_shipped("dns-c2"))  # type: ignore[arg-type]
+    assert any(ioc.type == "domain" for ioc in dns.iocs)
+
+
 def test_persistence_case_passes() -> None:
     result = investigate(_shipped("linux-persistence"))  # type: ignore[arg-type]
     assert result.ok

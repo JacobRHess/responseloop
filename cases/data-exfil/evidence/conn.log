@@ -1,0 +1,4 @@
+{"ts": 1780846100, "uid": "C0", "src_ip": "10.0.0.5", "dest_ip": "10.0.0.1", "dest_port": 53, "proto": "udp", "service": "dns", "orig_bytes": 90, "resp_bytes": 220}
+{"ts": 1780846200, "uid": "C1", "src_ip": "10.0.0.5", "dest_ip": "203.0.113.9", "dest_port": 443, "proto": "tcp", "service": "ssl", "orig_bytes": 4200000, "resp_bytes": 1500}
+{"ts": 1780846260, "uid": "C2", "src_ip": "10.0.0.5", "dest_ip": "203.0.113.9", "dest_port": 443, "proto": "tcp", "service": "ssl", "orig_bytes": 4500000, "resp_bytes": 1200}
+{"ts": 1780846320, "uid": "C3", "src_ip": "10.0.0.5", "dest_ip": "203.0.113.9", "dest_port": 443, "proto": "tcp", "service": "ssl", "orig_bytes": 3800000, "resp_bytes": 1100}

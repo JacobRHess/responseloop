@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -14,6 +15,8 @@ from responseloop.analyzers.bash_history import BashHistoryAnalyzer
 from responseloop.analyzers.crontab import CrontabAnalyzer
 from responseloop.analyzers.file_listing import FileListingAnalyzer
 from responseloop.analyzers.suid import SuidAnalyzer
+from responseloop.analyzers.zeek_conn import ZeekConnAnalyzer
+from responseloop.analyzers.zeek_dns import ZeekDnsAnalyzer
 
 CTX = AnalyzeContext(year=2026)
 
@@ -86,6 +89,49 @@ def test_file_listing_parses_size_and_path(tmp_path: Path) -> None:
     assert len(obs) == 2
     assert obs[0].fields == {"path": "/tmp/.cache/loot.tar.gz", "size": "5242880"}
     assert obs[1].fields == {"path": "/usr/bin/bare"}
+
+
+def test_zeek_conn_detects_exfil_and_fanout(tmp_path: Path) -> None:
+    def conn(**kw: object) -> str:
+        return json.dumps({"src_ip": "10.0.0.5", **kw})
+
+    lines = [
+        conn(ts=1, dest_ip="203.0.113.9", orig_bytes=6000000),
+        conn(ts=2, dest_ip="203.0.113.9", orig_bytes=6000000),
+        conn(ts=3, dest_ip="10.0.0.11", dest_port=22, service="ssh"),
+        conn(ts=4, dest_ip="10.0.0.12", dest_port=22, service="ssh"),
+        conn(ts=5, dest_ip="10.0.0.13", dest_port=22, service="ssh"),
+        "not json",
+    ]
+    obs = ZeekConnAnalyzer().analyze(_write(tmp_path, "\n".join(lines)), "z", CTX)
+    assert {o.kind for o in obs} == {"bulk_outbound", "ssh_fanout"}
+    exfil = next(o for o in obs if o.kind == "bulk_outbound")
+    assert exfil.timestamp == 1.0
+    assert any(i.value == "203.0.113.9" for i in exfil.iocs)
+    fanout = next(o for o in obs if o.kind == "ssh_fanout")
+    assert fanout.fields["targets"] == "3"
+
+
+def test_zeek_conn_ignores_below_threshold(tmp_path: Path) -> None:
+    line = '{"ts": 1, "src_ip": "a", "dest_ip": "b", "orig_bytes": 500}'
+    assert ZeekConnAnalyzer().analyze(_write(tmp_path, line), "z", CTX) == []
+
+
+def test_zeek_dns_detects_beacon(tmp_path: Path) -> None:
+    lines = [
+        json.dumps({"ts": i, "src_ip": "10.0.0.5", "query": f"{i:024d}.c2.evil.example"})
+        for i in range(5)
+    ]
+    lines.append(json.dumps({"ts": 9, "src_ip": "10.0.0.5", "query": "short.example"}))
+    obs = ZeekDnsAnalyzer().analyze(_write(tmp_path, "\n".join(lines)), "z", CTX)
+    assert len(obs) == 1
+    assert obs[0].kind == "dns_beacon"
+    assert obs[0].fields["unique_long_queries"] == "5"
+
+
+def test_zeek_dns_ignores_few_queries(tmp_path: Path) -> None:
+    line = json.dumps({"ts": 1, "src_ip": "x", "query": "a" * 45})
+    assert ZeekDnsAnalyzer().analyze(_write(tmp_path, line), "z", CTX) == []
 
 
 def test_read_artifact_rejects_oversized(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -18,7 +18,7 @@ case.yaml + evidence/  ->  models.load_case  ->  analyze.investigate  ->  report
 | --- | --- |
 | `models.py` | Load and fully validate a `case.yaml`; reject paths that escape the repo. |
 | `analyzers/base.py` | `Observation`, `IOC`, the `Analyzer` protocol, and a size-bounded reader. |
-| `analyzers/*.py` | One analyzer per artifact type: `auth_log`, `bash_history`, `crontab`, `file_listing`, `suid`. |
+| `analyzers/*.py` | One analyzer per artifact type: `auth_log`, `bash_history`, `crontab`, `file_listing`, `suid`, `zeek_conn`, `zeek_dns`. |
 | `analyze.py` | Run analyzers, judge findings against expectation, dedupe IOCs. |
 | `timeline.py` | Merge observations into a deterministically ordered incident timeline. |
 | `report.py` | Render a Markdown or HTML incident report (no wall-clock, fully deterministic). |
@@ -65,6 +65,9 @@ response:
 3. Reference it from a case's `evidence[].analyzer`.
 
 Analyzers must stay pure (no network, no subprocess) and treat input as hostile.
+Aggregating analyzers (the Zeek ones) compute a pattern across many records and
+emit a single synthetic observation (`bulk_outbound`, `ssh_fanout`, `dns_beacon`)
+so the finding matcher stays a simple presence check rather than an aggregation.
 
 ## Why findings, not just parsing
 

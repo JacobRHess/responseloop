@@ -1,0 +1,7 @@
+{"ts": 1780844000, "src_ip": "10.0.0.5", "query": "www.example.com"}
+{"ts": 1780845000, "src_ip": "10.0.0.5", "query": "a1b2c3d4e5f6a7b8c9d0e1f2.c2.evil-beacon.example"}
+{"ts": 1780845030, "src_ip": "10.0.0.5", "query": "b2c3d4e5f6a7b8c9d0e1f2a3.c2.evil-beacon.example"}
+{"ts": 1780845060, "src_ip": "10.0.0.5", "query": "c3d4e5f6a7b8c9d0e1f2a3b4.c2.evil-beacon.example"}
+{"ts": 1780845090, "src_ip": "10.0.0.5", "query": "d4e5f6a7b8c9d0e1f2a3b4c5.c2.evil-beacon.example"}
+{"ts": 1780845120, "src_ip": "10.0.0.5", "query": "e5f6a7b8c9d0e1f2a3b4c5d6.c2.evil-beacon.example"}
+{"ts": 1780845150, "src_ip": "10.0.0.5", "query": "f6a7b8c9d0e1f2a3b4c5d6e7.c2.evil-beacon.example"}
