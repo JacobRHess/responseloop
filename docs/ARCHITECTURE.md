@@ -18,7 +18,7 @@ case.yaml + evidence/  ->  models.load_case  ->  analyze.investigate  ->  report
 | --- | --- |
 | `models.py` | Load and fully validate a `case.yaml`; reject paths that escape the repo. |
 | `analyzers/base.py` | `Observation`, `IOC`, the `Analyzer` protocol, and a size-bounded reader. |
-| `analyzers/*.py` | One analyzer per artifact type: `auth_log`, `bash_history`, `crontab`, `file_listing`, `suid`, `suricata_eve`, `zeek_conn`, `zeek_dns`. |
+| `analyzers/*.py` | One analyzer per artifact type: `auth_log`, `bash_history`, `crontab`, `file_listing`, `ssh_authorized_keys`, `suid`, `suricata_eve`, `systemd_unit`, `zeek_conn`, `zeek_dns`. |
 | `analyze.py` | Run analyzers, judge findings against expectation, dedupe IOCs. |
 | `timeline.py` | Merge observations into a deterministically ordered incident timeline. |
 | `report.py` | Render a Markdown or HTML incident report (no wall-clock, fully deterministic). |

