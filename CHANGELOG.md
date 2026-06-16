@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 (unreleased)
+
+ATT&CK coverage dashboard (P8).
+
+- New `coverage` command emits a MITRE ATT&CK Navigator layer (which techniques
+  the suite investigates) and an HTML index linking every per-case report.
+- CI now publishes the dashboard (`index.html`, `coverage.json`, `campaigns.md`)
+  alongside the incident reports.
+
 ## 0.6.0 (unreleased)
 
 Campaign correlation (P7).

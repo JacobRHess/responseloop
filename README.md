@@ -49,6 +49,7 @@ responseloop investigate --case linux-privesc  # one case
 responseloop report --case linux-privesc --format html --out report.html
 responseloop export --case linux-persistence   # confirmed indicators as Sigma rules
 responseloop correlate                         # link cases into intrusion campaigns
+responseloop coverage --html index.html        # ATT&CK coverage dashboard + report index
 ```
 
 ## Correlating an intrusion
