@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0 (unreleased)
+
+STIX 2.1 indicator export (P9).
+
+- `export --format stix` renders the same confirmed indicators as a STIX 2.1
+  bundle (deterministic ids via uuid5, fixed timestamps), with ATT&CK techniques
+  as external references. Patterns map ip/domain/host indicators to
+  `ipv4-addr` / `domain-name` / `process:command_line`.
+
 ## 0.7.0 (unreleased)
 
 ATT&CK coverage dashboard (P8).

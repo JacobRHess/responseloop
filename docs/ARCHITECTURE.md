@@ -22,7 +22,7 @@ case.yaml + evidence/  ->  models.load_case  ->  analyze.investigate  ->  report
 | `analyze.py` | Run analyzers, judge findings against expectation, dedupe IOCs. |
 | `timeline.py` | Merge observations into a deterministically ordered incident timeline. |
 | `report.py` | Render a Markdown or HTML incident report (no wall-clock, fully deterministic). |
-| `export.py` | Turn confirmed, `ioc`-flagged indicators into deterministic Sigma rules. |
+| `export.py` | Turn confirmed, `ioc`-flagged indicators into deterministic Sigma rules or a STIX 2.1 bundle. |
 | `correlate.py` | Link cases that share a network pivot into intrusion campaigns. |
 | `coverage.py` | ATT&CK Navigator layer and an HTML index linking every case report. |
 | `acquire.py` | Copy evidence out of a live purpleloop victim container (the coupling seam). |
