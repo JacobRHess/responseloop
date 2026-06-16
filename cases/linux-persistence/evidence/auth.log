@@ -1,0 +1,4 @@
+Jun 07 13:40:02 victim01 sshd[992]: Failed password for invalid user admin from 185.23.44.9 port 40122 ssh2
+Jun 07 13:40:05 victim01 sshd[992]: Failed password for invalid user admin from 185.23.44.9 port 40130 ssh2
+Jun 07 14:21:58 victim01 sshd[1041]: Accepted password for analyst from 10.10.14.7 port 51022 ssh2
+Jun 07 14:25:13 victim01 sudo:  analyst : TTY=pts/0 ; PWD=/home/analyst ; USER=root ; COMMAND=/usr/bin/crontab -l

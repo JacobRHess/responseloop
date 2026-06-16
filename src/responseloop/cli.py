@@ -1,0 +1,140 @@
+"""``responseloop`` command-line interface."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from responseloop.acquire import AcquireError, acquire_case
+from responseloop.analyze import CaseResult, investigate
+from responseloop.models import Case, CaseError, load_all_cases, load_case
+from responseloop.report import render_html, render_markdown
+
+
+def _cases_root(arg: str) -> Path:
+    root = Path(arg).resolve()
+    if not root.is_dir():
+        raise CaseError(f"cases directory not found: {root}")
+    return root
+
+
+def _load_one(cases_root: Path, case_id: str) -> Case:
+    case_dir = cases_root / case_id
+    if not case_dir.is_dir():
+        raise CaseError(f"no such case: {case_id!r}")
+    return load_case(case_dir, repo_root=cases_root.parent)
+
+
+def _cmd_list(args: argparse.Namespace) -> int:
+    cases_root = _cases_root(args.cases)
+    for case in load_all_cases(cases_root, repo_root=cases_root.parent):
+        print(f"{case.id}\t{', '.join(case.attack.techniques)}\t{case.title}")
+    return 0
+
+
+def _print_result(result: CaseResult) -> None:
+    flag = "ok" if result.ok else "FAIL"
+    print(f"[{flag}] {result.case.id}  ({len(result.findings)} findings)")
+    for fr in result.findings:
+        mark = "pass" if fr.passed else "FAIL"
+        print(f"    {mark}  {fr.finding.id}: expected {fr.finding.expect}, matched={fr.matched}")
+
+
+def _cmd_investigate(args: argparse.Namespace) -> int:
+    cases_root = _cases_root(args.cases)
+    cases = (
+        [_load_one(cases_root, args.case)]
+        if args.case
+        else load_all_cases(cases_root, repo_root=cases_root.parent)
+    )
+    results = [investigate(case) for case in cases]
+    if args.json:
+        print(json.dumps([_result_json(r) for r in results], indent=2))
+    else:
+        for result in results:
+            _print_result(result)
+    return 0 if all(r.ok for r in results) else 1
+
+
+def _result_json(result: CaseResult) -> dict[str, object]:
+    return {
+        "case": result.case.id,
+        "ok": result.ok,
+        "findings": [
+            {
+                "id": fr.finding.id,
+                "expect": fr.finding.expect,
+                "matched": fr.matched,
+                "passed": fr.passed,
+            }
+            for fr in result.findings
+        ],
+        "iocs": [{"type": i.type, "value": i.value} for i in result.iocs],
+    }
+
+
+def _cmd_report(args: argparse.Namespace) -> int:
+    cases_root = _cases_root(args.cases)
+    result = investigate(_load_one(cases_root, args.case))
+    rendered = render_html(result) if args.format == "html" else render_markdown(result)
+    if args.out:
+        Path(args.out).write_text(rendered, encoding="utf-8")
+        print(f"wrote {args.out}")
+    else:
+        print(rendered)
+    return 0
+
+
+def _cmd_acquire(args: argparse.Namespace) -> int:
+    cases_root = _cases_root(args.cases)
+    case = _load_one(cases_root, args.case)
+    out_dir = Path(args.out) if args.out else cases_root / case.id / "evidence"
+    results = acquire_case(case, container=args.container, out_dir=out_dir)
+    for res in results:
+        flag = "ok" if res.ok else "FAIL"
+        print(f"[{flag}] {res.evidence_name}: {res.source} -> {res.destination} ({res.detail})")
+    return 0 if all(r.ok for r in results) else 1
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="responseloop", description=__doc__)
+    parser.add_argument("--cases", default="cases", help="path to the cases directory")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("list", help="list investigation cases").set_defaults(func=_cmd_list)
+
+    investigate_p = sub.add_parser("investigate", help="run cases and check findings")
+    investigate_p.add_argument("--case", help="a single case id (default: all)")
+    investigate_p.add_argument("--json", action="store_true", help="emit JSON")
+    investigate_p.set_defaults(func=_cmd_investigate)
+
+    report_p = sub.add_parser("report", help="render an incident report")
+    report_p.add_argument("--case", required=True)
+    report_p.add_argument("--format", choices=("md", "html"), default="md")
+    report_p.add_argument("--out", help="output file (default: stdout)")
+    report_p.set_defaults(func=_cmd_report)
+
+    acquire_p = sub.add_parser("acquire", help="copy evidence from a live victim container")
+    acquire_p.add_argument("--case", required=True)
+    acquire_p.add_argument("--container", default="pl-victim")
+    acquire_p.add_argument("--out", help="output dir (default: the case's evidence dir)")
+    acquire_p.set_defaults(func=_cmd_acquire)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+    try:
+        result: int = args.func(args)
+    except (CaseError, AcquireError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    return result
+
+
+if __name__ == "__main__":
+    sys.exit(main())

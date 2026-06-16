@@ -1,0 +1,35 @@
+"""Forensic analyzers, keyed by the name used in a case manifest."""
+
+from __future__ import annotations
+
+from responseloop.analyzers.auth_log import AuthLogAnalyzer
+from responseloop.analyzers.base import (
+    IOC,
+    AnalyzeContext,
+    Analyzer,
+    Observation,
+)
+from responseloop.analyzers.bash_history import BashHistoryAnalyzer
+from responseloop.analyzers.crontab import CrontabAnalyzer
+from responseloop.analyzers.suid import SuidAnalyzer
+
+ANALYZERS: dict[str, Analyzer] = {
+    a.name: a
+    for a in (
+        AuthLogAnalyzer(),
+        BashHistoryAnalyzer(),
+        CrontabAnalyzer(),
+        SuidAnalyzer(),
+    )
+}
+
+ANALYZER_NAMES = frozenset(ANALYZERS)
+
+__all__ = [
+    "ANALYZERS",
+    "ANALYZER_NAMES",
+    "IOC",
+    "AnalyzeContext",
+    "Analyzer",
+    "Observation",
+]

@@ -1,0 +1,106 @@
+"""Tests for the investigate-and-judge loop."""
+
+from __future__ import annotations
+
+import textwrap
+
+from conftest import CASES_ROOT, REPO_ROOT, CaseBuilder
+from responseloop.analyze import investigate
+from responseloop.models import load_case
+
+
+def _shipped(name: str) -> object:
+    return load_case(CASES_ROOT / name, repo_root=REPO_ROOT)
+
+
+def test_persistence_case_passes() -> None:
+    result = investigate(_shipped("linux-persistence"))  # type: ignore[arg-type]
+    assert result.ok
+    by_id = {fr.finding.id: fr for fr in result.findings}
+    assert by_id["cron-payload-entry"].matched
+    assert by_id["remote-ssh-source"].matched
+    ioc_values = {ioc.value for ioc in result.iocs}
+    assert "/tmp/.sysupdate/payload.sh" in ioc_values
+    assert "10.10.14.7" in ioc_values
+
+
+def test_privesc_rules_out_tmp_suid() -> None:
+    result = investigate(_shipped("linux-privesc"))  # type: ignore[arg-type]
+    assert result.ok
+    ruled_out = {fr.finding.id: fr for fr in result.findings}["no-suid-in-tmp"]
+    assert ruled_out.passed
+    assert not ruled_out.matched
+
+
+def test_iocs_are_deduped_and_sorted() -> None:
+    result = investigate(_shipped("linux-persistence"))  # type: ignore[arg-type]
+    keys = [(i.type, i.value) for i in result.iocs]
+    assert keys == sorted(keys)
+    assert len(keys) == len(set(keys))
+
+
+_PRESENT_BUT_MISSING = textwrap.dedent(
+    """
+    id: demo
+    title: Demo
+    summary: s
+    evidence_year: 2026
+    attack:
+      scenario: demo
+      techniques: [T1059.004]
+    evidence:
+      - name: hist
+        analyzer: bash_history
+        path: evidence/bash_history
+        source: /home/x/.bash_history
+    findings:
+      - id: missing
+        title: Should have matched
+        expect: present
+        match:
+          contains: this-string-is-not-present
+    """
+).strip()
+
+
+def test_expected_present_but_absent_fails(make_case: CaseBuilder) -> None:
+    case_dir, repo_root = make_case(_PRESENT_BUT_MISSING, {"evidence/bash_history": "id\n"})
+    result = investigate(load_case(case_dir, repo_root))
+    assert not result.ok
+    assert not result.findings[0].passed
+
+
+_MATCHER_VARIANTS = textwrap.dedent(
+    """
+    id: demo
+    title: Demo
+    summary: s
+    evidence_year: 2026
+    attack:
+      scenario: demo
+      techniques: [T1059.004]
+    evidence:
+      - name: hist
+        analyzer: bash_history
+        path: evidence/bash_history
+        source: /home/x/.bash_history
+    findings:
+      - id: by-kind
+        title: kind-only
+        expect: present
+        match:
+          kind: shell_command
+      - id: by-equals
+        title: exact summary
+        expect: present
+        match:
+          equals: whoami
+    """
+).strip()
+
+
+def test_kind_and_equals_matchers(make_case: CaseBuilder) -> None:
+    case_dir, repo_root = make_case(_MATCHER_VARIANTS, {"evidence/bash_history": "whoami\n"})
+    result = investigate(load_case(case_dir, repo_root))
+    assert result.ok
+    assert all(fr.matched for fr in result.findings)

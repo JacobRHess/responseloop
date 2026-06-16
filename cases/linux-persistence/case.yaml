@@ -1,0 +1,67 @@
+id: linux-persistence
+title: Linux cron persistence
+evidence_year: 2026
+summary: >-
+  An attacker reached victim01 over SSH as the analyst account and installed a
+  user crontab that runs a payload from a hidden directory every minute. This
+  investigation confirms the persistence mechanism, the install command in shell
+  history, and the remote source of the session.
+
+attack:
+  scenario: linux-persistence
+  techniques:
+    - T1053.003
+
+evidence:
+  - name: crontab
+    analyzer: crontab
+    path: evidence/crontab_analyst.txt
+    source: /var/spool/cron/crontabs/analyst
+  - name: bash_history
+    analyzer: bash_history
+    path: evidence/bash_history
+    source: /home/analyst/.bash_history
+  - name: auth_log
+    analyzer: auth_log
+    path: evidence/auth.log
+    source: /var/log/auth.log
+
+findings:
+  - id: cron-payload-entry
+    title: Malicious cron entry installed
+    analyzer: crontab
+    expect: present
+    severity: high
+    match:
+      kind: cron_entry
+      field: command
+      contains: /tmp/.sysupdate/payload.sh
+  - id: cron-install-in-history
+    title: Persistence installed via shell history
+    analyzer: bash_history
+    expect: present
+    severity: high
+    match:
+      field: command
+      contains: "| crontab -"
+  - id: remote-ssh-source
+    title: Session originated from a remote host
+    analyzer: auth_log
+    expect: present
+    severity: medium
+    match:
+      kind: ssh_login
+
+response:
+  containment:
+    - Disable the analyst crontab and isolate victim01 from the network.
+    - Kill any running process spawned from /tmp/.sysupdate.
+  eradication:
+    - Remove the cron entry and the /tmp/.sysupdate payload directory.
+    - Rotate the analyst credentials and audit authorized_keys.
+  recovery:
+    - Restore the analyst crontab from a known-good baseline.
+    - Return victim01 to service after confirming no scheduled payloads remain.
+  lessons:
+    - Alert on writes to user crontab spool files.
+    - Baseline /tmp and /var/tmp for executable payloads in hidden directories.

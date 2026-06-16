@@ -1,0 +1,2 @@
+Jun 07 15:14:55 victim01 sshd[2087]: Accepted publickey for analyst from 10.10.14.7 port 51188 ssh2
+Jun 07 15:15:20 victim01 sudo:  analyst : TTY=pts/1 ; PWD=/home/analyst ; USER=root ; COMMAND=/bin/cp /bin/bash /home/analyst/.cache/bash

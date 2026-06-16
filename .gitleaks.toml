@@ -1,0 +1,12 @@
+title = "responseloop gitleaks config"
+
+# responseloop ships no credentials. Evidence fixtures contain synthetic IPs and
+# file paths only. Extend the allowlist here if a future fixture trips a rule.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic forensic fixtures under cases/"
+paths = [
+  '''cases/.*/evidence/.*''',
+]
