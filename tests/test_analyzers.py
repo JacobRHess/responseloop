@@ -10,7 +10,7 @@ import pytest
 
 from responseloop.analyzers import AnalyzeContext
 from responseloop.analyzers.auth_log import AuthLogAnalyzer
-from responseloop.analyzers.base import MAX_ARTIFACT_BYTES, read_artifact
+from responseloop.analyzers.base import read_artifact, read_lines
 from responseloop.analyzers.bash_history import BashHistoryAnalyzer
 from responseloop.analyzers.crontab import CrontabAnalyzer
 from responseloop.analyzers.file_listing import FileListingAnalyzer
@@ -145,4 +145,37 @@ def test_read_artifact_replaces_bad_bytes(tmp_path: Path) -> None:
     artifact = tmp_path / "bad"
     artifact.write_bytes(b"ok\xff\n")
     assert "ok" in read_artifact(artifact)
-    assert MAX_ARTIFACT_BYTES > 0
+
+
+def test_read_lines_truncates_overlong_line(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("responseloop.analyzers.base.MAX_LINE_CHARS", 8)
+    lines = read_lines(_write(tmp_path, "x" * 1000 + "\nshort\n"))
+    assert lines == ["xxxxxxxx", "short"]
+
+
+def test_auth_log_colon_without_command_is_ignored(tmp_path: Path) -> None:
+    # A colon-bearing message with no COMMAND= must not produce a sudo event
+    # (and must not trip the ReDoS guard).
+    line = "Jun 07 14:22:01 victim sshd[1]: user:" + "a" * 5000
+    assert AuthLogAnalyzer().analyze(_write(tmp_path, line), "auth", CTX) == []
+
+
+def test_zeek_conn_rejects_nan_timestamp(tmp_path: Path) -> None:
+    lines = [
+        '{"ts": NaN, "src_ip": "10.0.0.5", "dest_ip": "203.0.113.9", "orig_bytes": 20000000}',
+        '{"ts": 5, "src_ip": "10.0.0.5", "dest_ip": "203.0.113.9", "orig_bytes": 20000000}',
+    ]
+    obs = ZeekConnAnalyzer().analyze(_write(tmp_path, "\n".join(lines)), "z", CTX)
+    assert len(obs) == 1
+    assert obs[0].timestamp == 5.0  # NaN line dropped, so ordering stays finite
+
+
+def test_zeek_conn_handles_string_port(tmp_path: Path) -> None:
+    lines = [
+        json.dumps({"ts": i, "src_ip": "10.0.0.5", "dest_ip": f"10.0.0.{i}", "dest_port": "22"})
+        for i in range(3)
+    ]
+    obs = ZeekConnAnalyzer().analyze(_write(tmp_path, "\n".join(lines)), "z", CTX)
+    assert any(o.kind == "ssh_fanout" for o in obs)

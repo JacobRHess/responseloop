@@ -8,19 +8,27 @@ it into a shell, and keep memory bounded.
 from __future__ import annotations
 
 import json
+import math
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
 # Hard ceiling so a malformed or maliciously large artifact cannot exhaust memory.
 MAX_ARTIFACT_BYTES = 8 * 1024 * 1024
+# Per-line ceiling so one giant line in hostile evidence cannot drive
+# superlinear parsing even if a future pattern backtracks.
+MAX_LINE_CHARS = 64 * 1024
+
+# Absolute-path tokens are the most useful pivot when parsing command lines.
+PATH_TOKEN = re.compile(r"(?<![\w/])(/[\w./-]+)")
 
 
 @dataclass(frozen=True)
 class IOC:
     """An indicator of compromise recovered from evidence."""
 
-    type: str  # path | command | user | ip | host
+    type: str  # path | command | ip | domain
     value: str
     context: str = ""
 
@@ -70,16 +78,36 @@ def read_artifact(artifact: Path) -> str:
     return artifact.read_text(encoding="utf-8", errors="replace")
 
 
+def read_lines(artifact: Path) -> list[str]:
+    """Split an artifact into lines, truncating any single overlong line."""
+    return [line[:MAX_LINE_CHARS] for line in read_artifact(artifact).splitlines()]
+
+
+def as_number(value: Any) -> float | None:
+    """Coerce a JSON number to float, rejecting booleans and non-finite values."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value) if math.isfinite(value) else None
+
+
+def _reject_constant(token: str) -> float:
+    raise ValueError(f"non-finite JSON constant: {token}")
+
+
 def read_json_lines(artifact: Path) -> list[dict[str, Any]]:
-    """Read newline-delimited JSON objects (Zeek logs), skipping malformed lines."""
+    """Read newline-delimited JSON objects (Zeek logs), skipping malformed lines.
+
+    NaN/Infinity tokens are rejected (their line is dropped) so a non-finite
+    value can never reach the timeline and break deterministic ordering.
+    """
     records: list[dict[str, Any]] = []
-    for line in read_artifact(artifact).splitlines():
+    for line in read_lines(artifact):
         stripped = line.strip()
         if not stripped:
             continue
         try:
-            obj = json.loads(stripped)
-        except json.JSONDecodeError:
+            obj = json.loads(stripped, parse_constant=_reject_constant)
+        except (json.JSONDecodeError, ValueError):
             continue
         if isinstance(obj, dict):
             records.append(obj)

@@ -140,8 +140,8 @@ def _parse_matcher(data: dict[str, Any], where: str) -> Matcher:
         raise CaseError(f"{where}: 'match' needs at least one of contains/equals/kind")
     for attr in ("contains", "equals", "kind", "field"):
         value = getattr(matcher, attr)
-        if value is not None and not isinstance(value, str):
-            raise CaseError(f"{where}: match.{attr} must be a string")
+        if value is not None and (not isinstance(value, str) or value == ""):
+            raise CaseError(f"{where}: match.{attr} must be a non-empty string")
     return matcher
 
 

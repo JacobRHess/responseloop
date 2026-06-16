@@ -5,13 +5,18 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from responseloop.analyzers.base import IOC, AnalyzeContext, Observation, read_artifact
+from responseloop.analyzers.base import (
+    IOC,
+    PATH_TOKEN,
+    AnalyzeContext,
+    Observation,
+    read_lines,
+)
 
 # minute hour dom month dow <command...>  (also accepts @reboot-style shortcuts)
 _CRON = re.compile(
     r"^(?P<schedule>(@\w+)|(\S+\s+){4}\S+)\s+(?P<command>.+)$",
 )
-_PATH_TOKEN = re.compile(r"(?<![\w/])(/[\w./-]+)")
 
 
 class CrontabAnalyzer:
@@ -19,7 +24,7 @@ class CrontabAnalyzer:
 
     def analyze(self, artifact: Path, evidence_name: str, ctx: AnalyzeContext) -> list[Observation]:
         observations: list[Observation] = []
-        for raw in read_artifact(artifact).splitlines():
+        for raw in read_lines(artifact):
             line = raw.strip()
             if not line or line.startswith("#") or "=" in line.split(" ", 1)[0]:
                 continue
@@ -30,7 +35,7 @@ class CrontabAnalyzer:
             iocs = [IOC(type="command", value=command, context="scheduled cron command")]
             iocs += [
                 IOC(type="path", value=path, context="cron payload path")
-                for path in dict.fromkeys(_PATH_TOKEN.findall(command))
+                for path in dict.fromkeys(PATH_TOKEN.findall(command))
             ]
             observations.append(
                 Observation(

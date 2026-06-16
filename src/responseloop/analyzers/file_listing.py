@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from responseloop.analyzers.base import IOC, AnalyzeContext, Observation, read_artifact
+from responseloop.analyzers.base import IOC, AnalyzeContext, Observation, read_lines
 
 
 class FileListingAnalyzer:
@@ -16,7 +16,7 @@ class FileListingAnalyzer:
 
     def analyze(self, artifact: Path, evidence_name: str, ctx: AnalyzeContext) -> list[Observation]:
         observations: list[Observation] = []
-        for raw in read_artifact(artifact).splitlines():
+        for raw in read_lines(artifact):
             line = raw.strip()
             if not line or line.startswith("#"):
                 continue

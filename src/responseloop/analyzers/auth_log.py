@@ -6,7 +6,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from responseloop.analyzers.base import IOC, AnalyzeContext, Observation, read_artifact
+from responseloop.analyzers.base import IOC, AnalyzeContext, Observation, read_lines
 
 _MONTHS = {
     m: i
@@ -45,7 +45,7 @@ class AuthLogAnalyzer:
 
     def analyze(self, artifact: Path, evidence_name: str, ctx: AnalyzeContext) -> list[Observation]:
         observations: list[Observation] = []
-        for raw in read_artifact(artifact).splitlines():
+        for raw in read_lines(artifact):
             line = _LINE.match(raw.strip())
             if not line:
                 continue
@@ -80,8 +80,12 @@ class AuthLogAnalyzer:
                 fields={"user": failed["user"], "src_ip": failed["ip"], "host": host},
                 iocs=(IOC(type="ip", value=failed["ip"], context="source of failed SSH login"),),
             )
+        # Cheap substring gate first: without it, _SUDO's `.*COMMAND=` backtracks
+        # quadratically on any colon-bearing line that lacks COMMAND= (ReDoS).
+        if "COMMAND=" not in msg:
+            return None
         sudo = _SUDO.search(msg)
-        if sudo and "COMMAND=" in msg:
+        if sudo:
             return Observation(
                 timestamp=ts,
                 kind="sudo_command",

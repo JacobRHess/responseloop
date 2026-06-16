@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from responseloop.analyzers.base import IOC, AnalyzeContext, Observation, read_artifact
+from responseloop.analyzers.base import IOC, AnalyzeContext, Observation, read_lines
 
 _MODE = re.compile(r"^[-bcdlsp][-rwxsStT]{9}$")
 
@@ -19,7 +19,7 @@ class SuidAnalyzer:
 
     def analyze(self, artifact: Path, evidence_name: str, ctx: AnalyzeContext) -> list[Observation]:
         observations: list[Observation] = []
-        for raw in read_artifact(artifact).splitlines():
+        for raw in read_lines(artifact):
             line = raw.strip()
             if not line or line.startswith("#"):
                 continue
