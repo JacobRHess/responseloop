@@ -16,19 +16,19 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
-      - run: uv pip install --system -e ".[dev]"
+      - run: uv sync --extra dev --frozen
       - name: Lint
         run: |
-          ruff check .
-          ruff format --check .
+          uv run ruff check .
+          uv run ruff format --check .
       - name: Type-check
-        run: mypy
+        run: uv run mypy
       - name: Security scan
-        run: bandit -c pyproject.toml -q -r src
+        run: uv run bandit -c pyproject.toml -q -r src
       - name: Dependency audit
-        run: pip-audit --skip-editable
+        run: uv run pip-audit --skip-editable
       - name: Unit tests
-        run: pytest -q --cov
+        run: uv run pytest -q --cov
 
   loop:
     runs-on: ubuntu-latest
@@ -38,14 +38,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
-      - run: uv pip install --system -e "."
+      - run: uv sync --frozen
       - name: Replay every case and fail on an unexpected finding
-        run: responseloop investigate
+        run: uv run responseloop investigate
       - name: Render reports
         run: |
           mkdir -p build
-          for case in $(responseloop list | cut -f1); do
-            responseloop report --case "$case" --format html --out "build/$case.html"
+          for case in $(uv run responseloop list | cut -f1); do
+            uv run responseloop report --case "$case" --format html --out "build/$case.html"
           done
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
