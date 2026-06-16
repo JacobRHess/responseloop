@@ -1,0 +1,78 @@
+# responseloop
+
+CI-validated DFIR. responseloop takes the wreckage left behind by an emulated
+attack, runs a forensic investigation over the captured artifacts, and proves in
+CI that the investigation recovers the attacker's footprint.
+
+It is the investigate-and-respond counterpart to
+[purpleloop](https://github.com/JacobRHess/purpleloop): purpleloop emulates a
+technique and confirms a detection fires; responseloop reconstructs what
+happened from the host artifacts and produces an incident report. Same loop,
+different end of the kill chain.
+
+```
+emulate (purpleloop)  ->  detect (purpleloop)  ->  investigate + respond (responseloop)
+```
+
+## The loop
+
+For each case, responseloop:
+
+1. reads the evidence artifacts captured from the victim (shell history, auth
+   log, crontab, setuid inventory, ...),
+2. runs a typed forensic analyzer over each one to extract observations,
+3. merges those into a single incident timeline and recovers indicators of
+   compromise,
+4. checks every declared finding against expectation (`present` or `absent`), and
+5. renders a deterministic incident report.
+
+CI replays the committed evidence through the analyzers and fails the build if
+any finding does not match expectation. The investigation is regression-tested
+the same way a detection rule is.
+
+## Evidence is treated as hostile
+
+Every artifact is attacker-controlled input. Analyzers parse defensively, never
+execute artifact content, never interpolate it into a shell, and read with a
+size ceiling and lenient decoding so a single malformed byte cannot abort an
+investigation. Case manifests validate every referenced path stays inside the
+repository.
+
+## Usage
+
+```bash
+uv venv && uv pip install -e ".[dev]"
+
+responseloop list                              # list investigation cases
+responseloop investigate                       # run every case, exit non-zero on a surprise
+responseloop investigate --case linux-privesc  # one case
+responseloop report --case linux-privesc --format html --out report.html
+```
+
+## Coupling to purpleloop
+
+Cases ship with small, sanitized evidence fixtures so the repository is
+self-contained and CI needs nothing external. To regenerate evidence from a live
+purpleloop victim:
+
+```bash
+responseloop acquire --case linux-persistence --container pl-victim
+```
+
+`acquire` copies each artifact named by the case's `source` paths out of the
+running container so it can be sanitized and committed as a fixture.
+
+## Cases
+
+| Case | ATT&CK | Investigates |
+| --- | --- | --- |
+| `linux-persistence` | T1053.003 | cron persistence installed over SSH |
+| `linux-privesc` | T1548.001 | setuid shell dropped in a user cache directory |
+
+## Roadmap
+
+- **P2** — Plaso super-timeline as a real engine in the CI validate job.
+- **P3** — Volatility3 memory forensics over a regenerated victim image.
+- **P4** — IOC export (STIX / Sigma) back into the detection portfolio.
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the component layout.

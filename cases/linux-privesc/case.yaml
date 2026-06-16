@@ -1,0 +1,68 @@
+id: linux-privesc
+title: Setuid shell privilege escalation
+evidence_year: 2026
+summary: >-
+  The analyst account copied /bin/bash into a hidden cache directory and set the
+  setuid bit on it, leaving a root-capable shell behind. This investigation
+  confirms the rogue setuid binary, the chmod that created it, and rules out any
+  setuid payload staged under /tmp.
+
+attack:
+  scenario: linux-privesc
+  techniques:
+    - T1548.001
+
+evidence:
+  - name: suid_inventory
+    analyzer: suid
+    path: evidence/suid_listing.txt
+    source: /var/tmp/ir/suid_listing.txt
+  - name: bash_history
+    analyzer: bash_history
+    path: evidence/bash_history
+    source: /home/analyst/.bash_history
+  - name: auth_log
+    analyzer: auth_log
+    path: evidence/auth.log
+    source: /var/log/auth.log
+
+findings:
+  - id: rogue-suid-binary
+    title: Rogue setuid shell in user cache directory
+    analyzer: suid
+    expect: present
+    severity: high
+    match:
+      kind: suid_binary
+      field: path
+      contains: /home/analyst/.cache/bash
+  - id: setuid-set-in-history
+    title: Setuid bit applied via shell history
+    analyzer: bash_history
+    expect: present
+    severity: high
+    match:
+      field: command
+      contains: chmod u+s
+  - id: no-suid-in-tmp
+    title: No setuid payload staged under /tmp
+    analyzer: suid
+    expect: absent
+    severity: low
+    match:
+      field: path
+      contains: /tmp/
+
+response:
+  containment:
+    - Remove the setuid bit and quarantine /home/analyst/.cache/bash.
+    - Suspend the analyst session and review concurrent root activity.
+  eradication:
+    - Delete the rogue binary and scan for other unexpected setuid files.
+    - Rotate analyst credentials and review sudo grants.
+  recovery:
+    - Re-baseline the host's setuid inventory against the gold image.
+    - Restore the analyst home directory from backup if integrity is in doubt.
+  lessons:
+    - Monitor chmod operations that set the setuid bit outside system paths.
+    - Schedule periodic setuid inventory diffs against a known baseline.

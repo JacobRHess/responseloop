@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
+      - run: uv pip install --system -e ".[dev]"
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Type-check
+        run: mypy
+      - name: Security scan
+        run: bandit -c pyproject.toml -q -r src
+      - name: Dependency audit
+        run: pip-audit --skip-editable
+      - name: Unit tests
+        run: pytest -q --cov
+
+  loop:
+    runs-on: ubuntu-latest
+    needs: static
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
+      - run: uv pip install --system -e "."
+      - name: Replay every case and fail on an unexpected finding
+        run: responseloop investigate
+      - name: Render reports
+        run: |
+          mkdir -p build
+          for case in $(responseloop list | cut -f1); do
+            responseloop report --case "$case" --format html --out "build/$case.html"
+          done
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: incident-reports
+          path: build/
