@@ -15,6 +15,7 @@ from responseloop.analyzers.bash_history import BashHistoryAnalyzer
 from responseloop.analyzers.crontab import CrontabAnalyzer
 from responseloop.analyzers.file_listing import FileListingAnalyzer
 from responseloop.analyzers.suid import SuidAnalyzer
+from responseloop.analyzers.suricata_eve import SuricataEveAnalyzer
 from responseloop.analyzers.zeek_conn import ZeekConnAnalyzer
 from responseloop.analyzers.zeek_dns import ZeekDnsAnalyzer
 
@@ -132,6 +133,31 @@ def test_zeek_dns_detects_beacon(tmp_path: Path) -> None:
 def test_zeek_dns_ignores_few_queries(tmp_path: Path) -> None:
     line = json.dumps({"ts": 1, "src_ip": "x", "query": "a" * 45})
     assert ZeekDnsAnalyzer().analyze(_write(tmp_path, line), "z", CTX) == []
+
+
+def test_suricata_eve_extracts_alerts(tmp_path: Path) -> None:
+    lines = [
+        json.dumps(
+            {
+                "timestamp": "2026-06-07T13:05:00+00:00",
+                "event_type": "alert",
+                "src_ip": "185.23.44.9",
+                "dest_ip": "10.0.0.5",
+                "alert": {"signature": "ET EXPLOIT x", "category": "c", "severity": 1},
+            }
+        ),
+        json.dumps({"timestamp": "2026-06-07T13:05:01+00:00", "event_type": "flow"}),
+    ]
+    obs = SuricataEveAnalyzer().analyze(_write(tmp_path, "\n".join(lines)), "s", CTX)
+    assert len(obs) == 1
+    assert obs[0].kind == "ids_alert"
+    assert obs[0].fields["signature"] == "ET EXPLOIT x"
+    assert obs[0].timestamp is not None
+
+
+def test_suricata_eve_ignores_malformed_alert(tmp_path: Path) -> None:
+    line = json.dumps({"event_type": "alert", "alert": "not-a-dict"})
+    assert SuricataEveAnalyzer().analyze(_write(tmp_path, line), "s", CTX) == []
 
 
 def test_read_artifact_rejects_oversized(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
