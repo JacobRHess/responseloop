@@ -1,0 +1,55 @@
+id: linux-persistence-systemd
+title: Systemd service persistence
+evidence_year: 2026
+summary: >-
+  The attacker installed a systemd service that launches an implant from
+  /dev/shm on every boot, then enabled it. This investigation confirms the rogue
+  service unit and the enable command in shell history. This technique goes
+  beyond purpleloop's emulated set; responseloop investigates it regardless.
+
+attack:
+  scenario: linux-persistence-systemd
+  techniques:
+    - T1543.002
+
+evidence:
+  - name: unit
+    analyzer: systemd_unit
+    path: evidence/update.service
+    source: /etc/systemd/system/update.service
+  - name: bash_history
+    analyzer: bash_history
+    path: evidence/bash_history
+    source: /home/analyst/.bash_history
+
+findings:
+  - id: rogue-systemd-exec
+    title: Service runs an implant from /dev/shm
+    analyzer: systemd_unit
+    expect: present
+    severity: high
+    ioc: true
+    match:
+      kind: systemd_exec
+      field: command
+      contains: /dev/shm/.cache/implant
+  - id: service-enabled
+    title: Service enabled from the shell
+    analyzer: bash_history
+    expect: present
+    severity: high
+    match:
+      field: command
+      contains: systemctl enable
+
+response:
+  containment:
+    - Stop and disable the service and isolate the host.
+    - Kill the running implant and remove the /dev/shm payload.
+  eradication:
+    - Delete the unit file, reload systemd, and confirm no other rogue units.
+  recovery:
+    - Re-baseline enabled services against the gold image.
+  lessons:
+    - Alert on new unit files with ExecStart paths under /dev/shm, /tmp, or home.
+    - Monitor systemctl enable for unexpected services.

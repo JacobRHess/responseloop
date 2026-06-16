@@ -101,6 +101,11 @@ running container so it can be sanitized and committed as a fixture.
 | `dns-c2` | T1071.004 | DNS beaconing in long, unique subdomain queries |
 | `suricata-exploit` | T1190 | inbound exploit attempt flagged by Suricata |
 | `benign-baseline` | T1087.001 | a clean day: confirms normal activity, raises no malicious finding |
+| `linux-persistence-systemd` | T1543.002 | rogue systemd service running an implant from /dev/shm |
+| `ssh-key-persistence` | T1098.004 | attacker key appended to authorized_keys |
+
+The last two go beyond purpleloop's emulated scenarios — responseloop
+investigates techniques even when no upstream emulation exists.
 
 ## Roadmap
 

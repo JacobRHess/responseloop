@@ -1,0 +1,6 @@
+#1780850000
+cp ./implant /dev/shm/.cache/implant
+#1780850010
+systemctl enable update.service
+#1780850020
+systemctl start update.service

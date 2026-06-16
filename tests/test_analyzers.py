@@ -14,8 +14,10 @@ from responseloop.analyzers.base import read_artifact, read_lines
 from responseloop.analyzers.bash_history import BashHistoryAnalyzer
 from responseloop.analyzers.crontab import CrontabAnalyzer
 from responseloop.analyzers.file_listing import FileListingAnalyzer
+from responseloop.analyzers.ssh_authorized_keys import SshAuthorizedKeysAnalyzer
 from responseloop.analyzers.suid import SuidAnalyzer
 from responseloop.analyzers.suricata_eve import SuricataEveAnalyzer
+from responseloop.analyzers.systemd_unit import SystemdUnitAnalyzer
 from responseloop.analyzers.zeek_conn import ZeekConnAnalyzer
 from responseloop.analyzers.zeek_dns import ZeekDnsAnalyzer
 
@@ -158,6 +160,33 @@ def test_suricata_eve_extracts_alerts(tmp_path: Path) -> None:
 def test_suricata_eve_ignores_malformed_alert(tmp_path: Path) -> None:
     line = json.dumps({"event_type": "alert", "alert": "not-a-dict"})
     assert SuricataEveAnalyzer().analyze(_write(tmp_path, line), "s", CTX) == []
+
+
+def test_systemd_unit_extracts_execstart(tmp_path: Path) -> None:
+    content = (
+        "[Service]\nExecStart=/dev/shm/.x/implant --daemon\nExecStartPre=/bin/true\nType=simple\n"
+    )
+    obs = SystemdUnitAnalyzer().analyze(_write(tmp_path, content), "u", CTX)
+    commands = [o.fields["command"] for o in obs]
+    assert "/dev/shm/.x/implant --daemon" in commands
+    paths = {ioc.value for o in obs for ioc in o.iocs}
+    assert "/dev/shm/.x/implant" in paths
+
+
+def test_ssh_authorized_keys_parses_comment(tmp_path: Path) -> None:
+    content = "# comment\nssh-ed25519 AAAAdata analyst@ws\nssh-rsa AAAAB3 attacker@kali\n"
+    obs = SshAuthorizedKeysAnalyzer().analyze(_write(tmp_path, content), "k", CTX)
+    assert [o.fields["comment"] for o in obs] == ["analyst@ws", "attacker@kali"]
+    assert obs[1].fields["algorithm"] == "ssh-rsa"
+
+
+def test_ssh_authorized_keys_handles_options_prefix(tmp_path: Path) -> None:
+    obs = SshAuthorizedKeysAnalyzer().analyze(
+        _write(tmp_path, 'no-pty,command="x" ssh-ed25519 AAAA root@evil\n'), "k", CTX
+    )
+    assert len(obs) == 1
+    assert obs[0].fields["algorithm"] == "ssh-ed25519"
+    assert obs[0].fields["comment"] == "root@evil"
 
 
 def test_read_artifact_rejects_oversized(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

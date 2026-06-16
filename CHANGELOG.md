@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.0 (unreleased)
+
+Coverage beyond purpleloop (P10).
+
+- New `systemd_unit` and `ssh_authorized_keys` analyzers.
+- New cases `linux-persistence-systemd` (T1543.002) and `ssh-key-persistence`
+  (T1098.004) — persistence techniques outside purpleloop's emulated set, showing
+  responseloop investigates regardless of upstream emulation.
+
+12 cases / 10 analyzers / 11 ATT&CK techniques.
+
 ## 0.8.0 (unreleased)
 
 STIX 2.1 indicator export (P9).

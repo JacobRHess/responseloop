@@ -1,0 +1,54 @@
+id: ssh-key-persistence
+title: SSH authorized_keys persistence
+evidence_year: 2026
+summary: >-
+  The attacker appended their own public key to the analyst's authorized_keys to
+  keep password-less access. This investigation confirms the unexpected key and
+  the shell command that added it. Like the systemd case, this technique is
+  outside purpleloop's emulated set.
+
+attack:
+  scenario: ssh-key-persistence
+  techniques:
+    - T1098.004
+
+evidence:
+  - name: authorized_keys
+    analyzer: ssh_authorized_keys
+    path: evidence/authorized_keys
+    source: /home/analyst/.ssh/authorized_keys
+  - name: bash_history
+    analyzer: bash_history
+    path: evidence/bash_history
+    source: /home/analyst/.bash_history
+
+findings:
+  - id: rogue-authorized-key
+    title: Unexpected SSH key authorized for the account
+    analyzer: ssh_authorized_keys
+    expect: present
+    severity: high
+    match:
+      kind: ssh_key
+      field: comment
+      contains: attacker@kali
+  - id: key-added-in-history
+    title: Key appended via the shell
+    analyzer: bash_history
+    expect: present
+    severity: high
+    match:
+      field: command
+      contains: authorized_keys
+
+response:
+  containment:
+    - Remove the unauthorized key and terminate sessions using it.
+    - Isolate the host and review access from the key's source.
+  eradication:
+    - Audit all authorized_keys on the host and rotate the analyst credentials.
+  recovery:
+    - Restore authorized_keys from a known-good baseline.
+  lessons:
+    - Monitor writes and appends to authorized_keys files.
+    - Centralize SSH key management so out-of-band additions stand out.
