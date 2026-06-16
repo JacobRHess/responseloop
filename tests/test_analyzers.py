@@ -12,6 +12,7 @@ from responseloop.analyzers.auth_log import AuthLogAnalyzer
 from responseloop.analyzers.base import MAX_ARTIFACT_BYTES, read_artifact
 from responseloop.analyzers.bash_history import BashHistoryAnalyzer
 from responseloop.analyzers.crontab import CrontabAnalyzer
+from responseloop.analyzers.file_listing import FileListingAnalyzer
 from responseloop.analyzers.suid import SuidAnalyzer
 
 CTX = AnalyzeContext(year=2026)
@@ -77,6 +78,14 @@ def test_suid_parses_paths_and_modes(tmp_path: Path) -> None:
     paths = [o.fields["path"] for o in obs]
     assert paths == ["/usr/bin/sudo", "/home/a/.cache/bash"]
     assert obs[1].fields["mode"] == "-rwsr-xr-x"
+
+
+def test_file_listing_parses_size_and_path(tmp_path: Path) -> None:
+    content = "# header\n5242880 /tmp/.cache/loot.tar.gz\n/usr/bin/bare\nnotapath\n"
+    obs = FileListingAnalyzer().analyze(_write(tmp_path, content), "fl", CTX)
+    assert len(obs) == 2
+    assert obs[0].fields == {"path": "/tmp/.cache/loot.tar.gz", "size": "5242880"}
+    assert obs[1].fields == {"path": "/usr/bin/bare"}
 
 
 def test_read_artifact_rejects_oversized(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

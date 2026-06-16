@@ -66,8 +66,11 @@ running container so it can be sanitized and committed as a fixture.
 
 | Case | ATT&CK | Investigates |
 | --- | --- | --- |
+| `linux-discovery` | T1087.001 | local account enumeration over SSH |
 | `linux-persistence` | T1053.003 | cron persistence installed over SSH |
 | `linux-privesc` | T1548.001 | setuid shell dropped in a user cache directory |
+| `data-collection` | T1560.001 | data staged in a hidden archive for exfiltration |
+| `linux-defense-evasion` | T1070.002 | log clearing, detected by the records that no longer survive |
 
 ## Roadmap
 

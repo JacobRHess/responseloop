@@ -1,0 +1,52 @@
+id: data-collection
+title: Staging data in an archive
+evidence_year: 2026
+summary: >-
+  The attacker collected the analyst's Documents directory into a gzip archive
+  under a hidden /tmp path, staging it for later exfiltration. This investigation
+  confirms the staged archive on disk and the archive command in shell history.
+
+attack:
+  scenario: data-collection
+  techniques:
+    - T1560.001
+
+evidence:
+  - name: tmp_listing
+    analyzer: file_listing
+    path: evidence/tmp_listing.txt
+    source: /var/tmp/ir/tmp_listing.txt
+  - name: bash_history
+    analyzer: bash_history
+    path: evidence/bash_history
+    source: /home/analyst/.bash_history
+
+findings:
+  - id: staged-archive
+    title: Staged archive in a hidden /tmp directory
+    analyzer: file_listing
+    expect: present
+    severity: high
+    match:
+      kind: file_entry
+      field: path
+      contains: /tmp/.cache/loot.tar.gz
+  - id: archive-command
+    title: Archive created from the shell
+    analyzer: bash_history
+    expect: present
+    severity: medium
+    match:
+      field: command
+      contains: tar czf
+
+response:
+  containment:
+    - Quarantine the staged archive and block outbound transfers from the host.
+  eradication:
+    - Remove the archive and any copies; review what data it contained.
+  recovery:
+    - Assess the exposure of the collected Documents and notify data owners.
+  lessons:
+    - Alert on large archives created in world-writable or hidden directories.
+    - Correlate archive creation with subsequent outbound network volume.

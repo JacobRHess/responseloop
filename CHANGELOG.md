@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.2.0 (unreleased)
+
+Broaden host-forensic coverage (P2).
+
+- New `file_listing` analyzer for spotting staged data (large archives in
+  working directories).
+- Three more cases coupled to purpleloop scenarios: `linux-discovery`
+  (T1087.001), `data-collection` (T1560.001), and `linux-defense-evasion`
+  (T1070.002). The defense-evasion case detects tampering by the SSH login
+  records that no longer survive in a cleared log.
+- Parametrized test that runs every shipped case through the loop.
+
+## 0.1.0
 
 Initial release: the investigate-and-respond loop (P1).
 

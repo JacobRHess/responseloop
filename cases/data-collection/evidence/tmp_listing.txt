@@ -1,0 +1,4 @@
+# find /tmp -type f -printf '%s %p\n'
+5242880 /tmp/.cache/loot.tar.gz
+1024 /tmp/.X11-unix/X0
+88 /tmp/ssh-agent.sock

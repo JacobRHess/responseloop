@@ -11,6 +11,7 @@ from responseloop.analyzers.base import (
 )
 from responseloop.analyzers.bash_history import BashHistoryAnalyzer
 from responseloop.analyzers.crontab import CrontabAnalyzer
+from responseloop.analyzers.file_listing import FileListingAnalyzer
 from responseloop.analyzers.suid import SuidAnalyzer
 
 ANALYZERS: dict[str, Analyzer] = {
@@ -19,6 +20,7 @@ ANALYZERS: dict[str, Analyzer] = {
         AuthLogAnalyzer(),
         BashHistoryAnalyzer(),
         CrontabAnalyzer(),
+        FileListingAnalyzer(),
         SuidAnalyzer(),
     )
 }
