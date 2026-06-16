@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+Complete purpleloop scenario parity (P6).
+
+- New `suricata_eve` analyzer parses Suricata eve.json alerts.
+- New `suricata-exploit` case (T1190) investigates an inbound exploit attempt.
+- New `benign-baseline` case: confirms normal activity is seen while raising no
+  malicious finding — the false-positive baseline for the suite.
+
+responseloop now investigates all 10 purpleloop scenarios (9 attacks + benign):
+10 cases, 8 analyzers, 9 ATT&CK techniques.
+
 ## 0.4.1 (unreleased)
 
 Hardening and cleanup from a correctness/security/quality audit.

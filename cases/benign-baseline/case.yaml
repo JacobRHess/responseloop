@@ -1,0 +1,63 @@
+id: benign-baseline
+title: Benign baseline (no malicious activity)
+evidence_year: 2026
+summary: >-
+  A normal day on the host: a routine SSH login, ordinary shell activity, and a
+  scheduled backup job. This case confirms the investigation sees the legitimate
+  activity while raising none of the malicious findings the other cases do, which
+  is the false-positive baseline for the whole suite.
+
+attack:
+  scenario: benign-baseline
+  techniques:
+    - T1087.001
+
+evidence:
+  - name: auth_log
+    analyzer: auth_log
+    path: evidence/auth.log
+    source: /var/log/auth.log
+  - name: bash_history
+    analyzer: bash_history
+    path: evidence/bash_history
+    source: /home/analyst/.bash_history
+  - name: crontab
+    analyzer: crontab
+    path: evidence/crontab_analyst.txt
+    source: /var/spool/cron/crontabs/analyst
+
+findings:
+  - id: legitimate-login
+    title: Routine SSH login present
+    analyzer: auth_log
+    expect: present
+    severity: low
+    match:
+      kind: ssh_login
+  - id: no-tmp-cron-payload
+    title: No cron payload staged in /tmp
+    analyzer: crontab
+    expect: absent
+    severity: low
+    match:
+      field: command
+      contains: /tmp/
+  - id: no-log-tampering
+    title: No log-clearing in shell history
+    analyzer: bash_history
+    expect: absent
+    severity: low
+    match:
+      field: command
+      contains: /dev/null
+
+response:
+  containment:
+    - None; no malicious activity identified.
+  eradication:
+    - None.
+  recovery:
+    - None.
+  lessons:
+    - A clean baseline is part of the suite; it proves the investigation raises
+      no findings on normal activity.

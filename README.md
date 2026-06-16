@@ -85,6 +85,8 @@ running container so it can be sanitized and committed as a fixture.
 | `data-exfil` | T1048.003 | bulk outbound transfer reconstructed from Zeek conn logs |
 | `lateral-movement-ssh` | T1021.004 | SSH fan-out to multiple internal hosts |
 | `dns-c2` | T1071.004 | DNS beaconing in long, unique subdomain queries |
+| `suricata-exploit` | T1190 | inbound exploit attempt flagged by Suricata |
+| `benign-baseline` | T1087.001 | a clean day: confirms normal activity, raises no malicious finding |
 
 ## Roadmap
 

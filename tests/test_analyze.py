@@ -36,6 +36,15 @@ def test_data_collection_finds_staged_archive() -> None:
     assert "/tmp/.cache/loot.tar.gz" in {ioc.value for ioc in result.iocs}
 
 
+def test_benign_baseline_passes_without_alarms() -> None:
+    result = investigate(_shipped("benign-baseline"))  # type: ignore[arg-type]
+    assert result.ok
+    by_id = {fr.finding.id: fr for fr in result.findings}
+    assert by_id["legitimate-login"].matched  # we still see normal activity
+    assert not by_id["no-tmp-cron-payload"].matched  # and raise nothing malicious
+    assert not by_id["no-log-tampering"].matched
+
+
 def test_network_cases_recover_iocs() -> None:
     exfil = investigate(_shipped("data-exfil"))  # type: ignore[arg-type]
     assert "203.0.113.9" in {ioc.value for ioc in exfil.iocs}
