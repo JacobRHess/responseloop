@@ -22,6 +22,20 @@ class FindingResult:
     passed: bool
 
 
+_SEVERITY_WEIGHT = {"high": 3, "medium": 2, "low": 1}
+
+
+def severity_band(score: int) -> str:
+    """Bucket a numeric severity score into a triage band."""
+    if score == 0:
+        return "clean"
+    if score <= 2:
+        return "low"
+    if score <= 5:
+        return "medium"
+    return "high"
+
+
 @dataclass(frozen=True)
 class CaseResult:
     case: Case
@@ -33,6 +47,19 @@ class CaseResult:
     @property
     def ok(self) -> bool:
         return all(fr.passed for fr in self.findings)
+
+    @property
+    def severity_score(self) -> int:
+        """Weighted score over confirmed malicious findings (present + matched)."""
+        return sum(
+            _SEVERITY_WEIGHT.get(fr.finding.severity, 1)
+            for fr in self.findings
+            if fr.matched and fr.finding.expect == "present"
+        )
+
+    @property
+    def severity_band(self) -> str:
+        return severity_band(self.severity_score)
 
 
 def _target(obs: Observation, matcher: Matcher) -> str | None:

@@ -26,6 +26,7 @@ def render_markdown(result: CaseResult) -> str:
     lines.append(f"- **Case id:** `{case.id}`")
     lines.append(f"- **Emulated scenario:** `{case.attack.scenario}`")
     lines.append(f"- **ATT&CK techniques:** {', '.join(case.attack.techniques)}")
+    lines.append(f"- **Severity:** {result.severity_score} ({result.severity_band})")
     status = "all findings as expected" if result.ok else "UNEXPECTED findings present"
     lines.append(f"- **Status:** {status}")
     lines.append("")

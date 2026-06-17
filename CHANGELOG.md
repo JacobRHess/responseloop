@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0 (unreleased)
+
+Incident severity scoring (P12).
+
+- Each case now carries a weighted severity score over its confirmed malicious
+  findings and a triage band (clean / low / medium / high), surfaced in
+  `investigate` (text + JSON) and the incident report header.
+
 ## 0.10.0 (unreleased)
 
 More persistence/execution vectors (P11).
