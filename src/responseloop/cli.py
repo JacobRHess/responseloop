@@ -9,6 +9,7 @@ from pathlib import Path
 
 from responseloop.acquire import AcquireError, acquire_case
 from responseloop.analyze import CaseResult, investigate
+from responseloop.console import render_console
 from responseloop.correlate import correlate, render_campaigns
 from responseloop.coverage import coverage_html, coverage_map, navigator_json
 from responseloop.export import to_sigma, to_stix
@@ -155,6 +156,20 @@ def _cmd_correlate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_console(args: argparse.Namespace) -> int:
+    cases_root = _cases_root(args.cases)
+    results = [
+        investigate(case) for case in load_all_cases(cases_root, repo_root=cases_root.parent)
+    ]
+    rendered = render_console(results, correlate(results))
+    if args.out:
+        Path(args.out).write_text(rendered, encoding="utf-8")
+        print(f"wrote {args.out}")
+    else:
+        print(rendered)
+    return 0
+
+
 def _cmd_coverage(args: argparse.Namespace) -> int:
     cases_root = _cases_root(args.cases)
     results = [
@@ -247,6 +262,12 @@ def _build_parser() -> argparse.ArgumentParser:
     correlate_p = sub.add_parser("correlate", help="link cases into intrusion campaigns")
     correlate_p.add_argument("--out", help="output file (default: stdout)")
     correlate_p.set_defaults(func=_cmd_correlate)
+
+    console_p = sub.add_parser(
+        "console", help="render a single self-contained HTML console for the whole suite"
+    )
+    console_p.add_argument("--out", help="output file (default: stdout)")
+    console_p.set_defaults(func=_cmd_console)
 
     coverage_p = sub.add_parser("coverage", help="ATT&CK coverage layer and HTML index")
     coverage_p.add_argument("--layer", help="write a MITRE ATT&CK Navigator layer JSON")
