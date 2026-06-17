@@ -66,7 +66,7 @@ jobs:
           mkdir -p plaso-out
           docker run --rm -v "$PWD/cases/linux-persistence/evidence:/data:ro" \
             -v "$PWD/plaso-out:/out" log2timeline/plaso:20240308 \
-            log2timeline.py --status_view none --unattended /out/timeline.plaso /data
+            log2timeline.py --status_view none --storage-file /out/timeline.plaso /data
           docker run --rm -v "$PWD/plaso-out:/out" log2timeline/plaso:20240308 \
             psort.py -o json_line /out/timeline.plaso > timeline.jsonl
           test -s timeline.jsonl

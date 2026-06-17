@@ -46,7 +46,7 @@ def log2timeline_argv(evidence_dir: Path, storage_dir: Path, storage_name: str) 
         "log2timeline.py",
         "--status_view",
         "none",
-        "--unattended",
+        "--storage-file",
         f"/out/{storage_name}",
         "/data",
     ]
