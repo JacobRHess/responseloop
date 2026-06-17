@@ -103,6 +103,8 @@ running container so it can be sanitized and committed as a fixture.
 | `benign-baseline` | T1087.001 | a clean day: confirms normal activity, raises no malicious finding |
 | `linux-persistence-systemd` | T1543.002 | rogue systemd service running an implant from /dev/shm |
 | `ssh-key-persistence` | T1098.004 | attacker key appended to authorized_keys |
+| `ld-preload-hijack` | T1574.006 | malicious library registered in /etc/ld.so.preload |
+| `at-job-persistence` | T1053.002 | one-shot at-job queued to run a payload |
 
 The last two go beyond purpleloop's emulated scenarios — responseloop
 investigates techniques even when no upstream emulation exists.

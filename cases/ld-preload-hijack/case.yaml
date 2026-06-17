@@ -1,0 +1,55 @@
+id: ld-preload-hijack
+title: Dynamic-linker preload hijack
+evidence_year: 2026
+summary: >-
+  The attacker compiled a shared library to a hidden /tmp path and registered it
+  in /etc/ld.so.preload, forcing it into every dynamically linked process. This
+  investigation confirms the preloaded library and the command that registered
+  it. The technique is outside purpleloop's emulated set.
+
+attack:
+  scenario: ld-preload-hijack
+  techniques:
+    - T1574.006
+
+evidence:
+  - name: ld_preload
+    analyzer: ld_preload
+    path: evidence/ld.so.preload
+    source: /etc/ld.so.preload
+  - name: bash_history
+    analyzer: bash_history
+    path: evidence/bash_history
+    source: /home/analyst/.bash_history
+
+findings:
+  - id: preloaded-library
+    title: Library preloaded from a hidden /tmp path
+    analyzer: ld_preload
+    expect: present
+    severity: high
+    ioc: true
+    match:
+      kind: preload_lib
+      field: path
+      contains: /tmp/.cache/libhook.so
+  - id: preload-modified
+    title: ld.so.preload modified from the shell
+    analyzer: bash_history
+    expect: present
+    severity: high
+    match:
+      field: command
+      contains: ld.so.preload
+
+response:
+  containment:
+    - Remove the entry from ld.so.preload and isolate the host.
+    - Identify processes loaded with the malicious library.
+  eradication:
+    - Delete the library and confirm ld.so.preload is empty or expected.
+  recovery:
+    - Re-baseline ld.so.preload and restart affected services.
+  lessons:
+    - Alert on any write to /etc/ld.so.preload.
+    - Treat shared libraries under /tmp or hidden paths as suspect.

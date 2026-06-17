@@ -1,0 +1,49 @@
+id: at-job-persistence
+title: Scheduled at-job persistence
+evidence_year: 2026
+summary: >-
+  The attacker queued a one-shot at-job to run a payload overnight. This
+  investigation confirms the pending job in the at queue and the command that
+  scheduled it. The technique is outside purpleloop's emulated set.
+
+attack:
+  scenario: at-job-persistence
+  techniques:
+    - T1053.002
+
+evidence:
+  - name: atq
+    analyzer: at_jobs
+    path: evidence/atq.txt
+    source: /var/tmp/ir/atq.txt
+  - name: bash_history
+    analyzer: bash_history
+    path: evidence/bash_history
+    source: /home/analyst/.bash_history
+
+findings:
+  - id: pending-at-job
+    title: Pending at-job in the queue
+    analyzer: at_jobs
+    expect: present
+    severity: high
+    match:
+      kind: at_job
+  - id: at-scheduled-in-history
+    title: at-job scheduled from the shell
+    analyzer: bash_history
+    expect: present
+    severity: medium
+    match:
+      field: command
+      contains: "| at "
+
+response:
+  containment:
+    - Remove the pending job with atrm and isolate the host.
+  eradication:
+    - Delete the payload the job would run and audit the at queue.
+  recovery:
+    - Confirm the at queue is clear and restore from baseline if needed.
+  lessons:
+    - Monitor the at queue and writes to the at spool alongside cron.

