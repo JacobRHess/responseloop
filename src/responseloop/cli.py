@@ -16,6 +16,7 @@ from responseloop.models import Case, CaseError, load_all_cases, load_case
 from responseloop.plaso import PlasoError, build_super_timeline
 from responseloop.report import render_html, render_markdown
 from responseloop.timeline import format_timestamp
+from responseloop.volatility import VolatilityError, list_processes
 
 
 def _cases_root(arg: str) -> Path:
@@ -163,6 +164,14 @@ def _cmd_supertimeline(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_memory(args: argparse.Namespace) -> int:
+    processes = list_processes(Path(args.image), plugin=args.plugin)
+    for proc in processes:
+        print(f"{proc.pid}\t{proc.ppid}\t{proc.name}\t{proc.create_time}")
+    print(f"# {len(processes)} processes", file=sys.stderr)
+    return 0
+
+
 def _cmd_acquire(args: argparse.Namespace) -> int:
     cases_root = _cases_root(args.cases)
     case = _load_one(cases_root, args.case)
@@ -215,6 +224,13 @@ def _build_parser() -> argparse.ArgumentParser:
     supertimeline_p.add_argument("--out", help="output file (default: stdout)")
     supertimeline_p.set_defaults(func=_cmd_supertimeline)
 
+    memory_p = sub.add_parser(
+        "memory", help="list processes from a memory image (needs Volatility 3)"
+    )
+    memory_p.add_argument("--image", required=True, help="path to a memory image")
+    memory_p.add_argument("--plugin", default="windows.pslist")
+    memory_p.set_defaults(func=_cmd_memory)
+
     acquire_p = sub.add_parser("acquire", help="copy evidence from a live victim container")
     acquire_p.add_argument("--case", required=True)
     acquire_p.add_argument("--container", default="pl-victim")
@@ -229,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         result: int = args.func(args)
-    except (CaseError, AcquireError, PlasoError) as exc:
+    except (CaseError, AcquireError, PlasoError, VolatilityError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     return result

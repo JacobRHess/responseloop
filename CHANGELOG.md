@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13.0 (unreleased)
+
+Volatility 3 memory forensics (P14).
+
+- New `memory` command runs Volatility 3 over a memory image (e.g.
+  `windows.pslist`) and parses the JSON output into typed process entries.
+- Volatility is invoked as the external `vol` CLI (not a Python import), so it
+  is not a dependency; like `acquire`, command building and parsing are unit
+  tested while the live run (which needs a memory image) is documented.
+
 ## 0.12.0 (unreleased)
 
 Plaso super-timeline engine (P13).
