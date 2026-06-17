@@ -52,6 +52,7 @@ responseloop export --format stix               # ... or as a STIX 2.1 bundle
 responseloop correlate                         # link cases into intrusion campaigns
 responseloop coverage --html index.html        # ATT&CK coverage dashboard + report index
 responseloop supertimeline --case linux-persistence  # Plaso super-timeline (needs Docker)
+responseloop memory --image mem.raw            # process list from a memory image (needs Volatility 3)
 ```
 
 ## Super-timeline (Plaso)
@@ -64,6 +65,19 @@ container and parses its JSON-line output. A dedicated CI job runs Plaso against
 committed evidence on every change, so the integration is exercised by the real
 engine — the same "replay through a real engine in CI" guarantee as the rest of
 the suite.
+
+## Memory forensics (Volatility 3)
+
+`memory` runs [Volatility 3](https://github.com/volatilityfoundation/volatility3)
+over a memory image to list processes (and other plugins). Memory images are too
+large to commit, so — like `acquire` — the command building and JSON parsing are
+unit tested while the live run is documented. Volatility is invoked as the
+external `vol` CLI (not a Python import), so install it however you like (e.g.
+`pipx install volatility3`) and point `memory` at an acquired image:
+
+```bash
+responseloop memory --image /path/to/mem.raw --plugin windows.pslist
+```
 
 ## Correlating an intrusion
 

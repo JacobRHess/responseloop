@@ -26,8 +26,9 @@ case.yaml + evidence/  ->  models.load_case  ->  analyze.investigate  ->  report
 | `correlate.py` | Link cases that share a network pivot into intrusion campaigns. |
 | `coverage.py` | ATT&CK Navigator layer and an HTML index linking every case report. |
 | `plaso.py` | Run the Plaso super-timeline engine (log2timeline + psort) and parse its output. |
+| `volatility.py` | Run the Volatility 3 `vol` CLI over a memory image and parse its JSON. |
 | `acquire.py` | Copy evidence out of a live purpleloop victim container (the coupling seam). |
-| `cli.py` | `list` / `investigate` / `report` / `export` / `correlate` / `coverage` / `supertimeline` / `acquire`. |
+| `cli.py` | `list` / `investigate` / `report` / `export` / `correlate` / `coverage` / `supertimeline` / `memory` / `acquire`. |
 
 ## Case format
 
