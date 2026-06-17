@@ -7,7 +7,7 @@ import textwrap
 import pytest
 
 from conftest import CASES_ROOT, REPO_ROOT, CaseBuilder
-from responseloop.analyze import investigate
+from responseloop.analyze import investigate, severity_band
 from responseloop.models import Case, load_all_cases, load_case
 
 
@@ -34,6 +34,22 @@ def test_defense_evasion_detects_tampering() -> None:
 def test_data_collection_finds_staged_archive() -> None:
     result = investigate(_shipped("data-collection"))  # type: ignore[arg-type]
     assert "/tmp/.cache/loot.tar.gz" in {ioc.value for ioc in result.iocs}
+
+
+def test_severity_score_weights_confirmed_findings() -> None:
+    persistence = investigate(_shipped("linux-persistence"))  # type: ignore[arg-type]
+    assert persistence.severity_score == 8  # high(3) + high(3) + medium(2)
+    assert persistence.severity_band == "high"
+    benign = investigate(_shipped("benign-baseline"))  # type: ignore[arg-type]
+    assert benign.severity_score == 1  # only the low confirmed login; absent findings excluded
+    assert benign.severity_band == "low"
+
+
+def test_severity_band_buckets() -> None:
+    assert severity_band(0) == "clean"
+    assert severity_band(2) == "low"
+    assert severity_band(5) == "medium"
+    assert severity_band(6) == "high"
 
 
 def test_benign_baseline_passes_without_alarms() -> None:

@@ -39,7 +39,8 @@ def _cmd_list(args: argparse.Namespace) -> int:
 
 def _print_result(result: CaseResult) -> None:
     flag = "ok" if result.ok else "FAIL"
-    print(f"[{flag}] {result.case.id}  ({len(result.findings)} findings)")
+    score = f"severity {result.severity_score} ({result.severity_band})"
+    print(f"[{flag}] {result.case.id}  ({len(result.findings)} findings, {score})")
     for fr in result.findings:
         mark = "pass" if fr.passed else "FAIL"
         print(f"    {mark}  {fr.finding.id}: expected {fr.finding.expect}, matched={fr.matched}")
@@ -65,6 +66,8 @@ def _result_json(result: CaseResult) -> dict[str, object]:
     return {
         "case": result.case.id,
         "ok": result.ok,
+        "severity_score": result.severity_score,
+        "severity_band": result.severity_band,
         "findings": [
             {
                 "id": fr.finding.id,
