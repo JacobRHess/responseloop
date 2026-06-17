@@ -13,17 +13,11 @@ from __future__ import annotations
 
 import json
 
-from responseloop.analyze import CaseResult, FindingResult
+from responseloop.analyze import CaseResult, verdict
 from responseloop.correlate import Campaign
 from responseloop.coverage import coverage_map
 from responseloop.respond import build_plan
 from responseloop.timeline import format_timestamp
-
-
-def _verdict(fr: FindingResult) -> str:
-    if not fr.passed:
-        return "UNEXPECTED"
-    return "CONFIRMED" if fr.matched else "RULED OUT"
 
 
 def _case_data(result: CaseResult) -> dict[str, object]:
@@ -46,7 +40,7 @@ def _case_data(result: CaseResult) -> dict[str, object]:
                 "title": fr.finding.title,
                 "severity": fr.finding.severity,
                 "expect": fr.finding.expect,
-                "verdict": _verdict(fr),
+                "verdict": verdict(fr),
             }
             for fr in result.findings
         ],
