@@ -122,6 +122,55 @@ def test_empty_do_rejected(make_case: CaseBuilder) -> None:
         load_case(case_dir, repo_root)
 
 
+def test_unknown_step_key_rejected(make_case: CaseBuilder) -> None:
+    # A typo'd key (fro:) must not silently parse as an unconditional step.
+    bad = _CASE.replace("      for: [installed]", "      fro: [installed]")
+    case_dir, repo_root = make_case(bad, _FILES)
+    with pytest.raises(CaseError, match="unknown response step key"):
+        load_case(case_dir, repo_root)
+
+
+# An expected-absent finding whose artifact *is* present (a surprise) keeps its
+# remediation step required, even though it is never a "confirmed" gap.
+_SURPRISE_CASE = textwrap.dedent(
+    """
+    id: demo
+    title: Demo case
+    summary: A demo.
+    evidence_year: 2026
+    attack:
+      scenario: demo
+      techniques: [T1053.003]
+    evidence:
+      - name: hist
+        analyzer: bash_history
+        path: evidence/bash_history
+        source: /home/x/.bash_history
+    findings:
+      - id: surprise
+        title: Unexpected artifact present
+        analyzer: bash_history
+        expect: absent
+        match:
+          field: command
+          contains: crontab
+    response:
+      eradication:
+        - do: Handle the surprise.
+          for: [surprise]
+    """
+).strip()
+
+
+def test_surprise_finding_keeps_step_required(make_case: CaseBuilder) -> None:
+    case_dir, repo_root = make_case(_SURPRISE_CASE, _FILES)
+    plan = build_plan(investigate(load_case(case_dir, repo_root)))
+    step = plan.phases[1].steps[0]  # eradication
+    assert step.required is True
+    assert plan.confirmed == ()  # an expected-absent finding is never "confirmed"
+    assert plan.gaps == ()
+
+
 def test_markdown_renders_checklist_and_gaps(make_case: CaseBuilder) -> None:
     plan = _plan_from(make_case)
     md = render_markdown(plan)

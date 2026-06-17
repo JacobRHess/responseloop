@@ -52,6 +52,7 @@ responseloop export --case linux-persistence   # confirmed indicators as Sigma r
 responseloop export --format stix               # ... or as a STIX 2.1 bundle
 responseloop correlate                         # link cases into intrusion campaigns
 responseloop coverage --html index.html        # ATT&CK coverage dashboard + report index
+responseloop console --out console.html        # one self-contained HTML console for the whole suite
 responseloop supertimeline --case linux-persistence  # Plaso super-timeline (needs Docker)
 responseloop memory --image mem.raw            # process list from a memory image (needs Volatility 3)
 ```
@@ -112,6 +113,18 @@ purpleloop's Sigma-to-SPL pipeline, so the rules convert directly. The same
 indicators also export as a STIX 2.1 bundle (`--format stix`) for threat-intel
 platforms. Behavioural patterns like SSH fan-out stay as purpleloop detections,
 not atomic IOCs.
+
+## Browsing the suite: the HTML console
+
+`console` renders the whole suite into one self-contained HTML file — no server,
+no runtime dependencies, opens straight from `file://`. A sidebar lists every
+case with its severity band and ATT&CK ids; selecting one shows its summary,
+findings (colour-coded CONFIRMED / RULED OUT / UNEXPECTED), timeline, recovered
+IOCs and the finding-conditioned response action plan, with separate views for
+the ATT&CK coverage matrix and the correlated campaigns. Every case, plan,
+coverage entry and campaign is embedded as JSON and rendered client-side via
+`textContent`, so a hostile string in a fixture is shown, never executed. The
+CI loop publishes the console alongside the per-case reports.
 
 ## Coupling to purpleloop
 

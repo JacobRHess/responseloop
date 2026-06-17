@@ -22,6 +22,14 @@ class FindingResult:
     passed: bool
 
 
+def verdict(fr: FindingResult) -> str:
+    """CONFIRMED if the artifact was found as expected, RULED OUT if correctly
+    absent, UNEXPECTED if the result defied the case's expectation."""
+    if not fr.passed:
+        return "UNEXPECTED"
+    return "CONFIRMED" if fr.matched else "RULED OUT"
+
+
 _SEVERITY_WEIGHT = {"high": 3, "medium": 2, "low": 1}
 
 

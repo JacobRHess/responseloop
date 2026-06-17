@@ -8,15 +8,9 @@ from __future__ import annotations
 
 import html
 
-from responseloop.analyze import CaseResult, FindingResult
+from responseloop.analyze import CaseResult, verdict
 from responseloop.models import ResponseStep
 from responseloop.timeline import format_timestamp as _fmt_ts
-
-
-def _verdict(fr: FindingResult) -> str:
-    if not fr.passed:
-        return "UNEXPECTED"
-    return "CONFIRMED" if fr.matched else "RULED OUT"
 
 
 def render_markdown(result: CaseResult) -> str:
@@ -50,7 +44,7 @@ def render_markdown(result: CaseResult) -> str:
     lines.append("| --- | --- | --- | --- |")
     for fr in result.findings:
         lines.append(
-            f"| {fr.finding.title} | {fr.finding.severity} | {fr.finding.expect} | {_verdict(fr)} |"
+            f"| {fr.finding.title} | {fr.finding.severity} | {fr.finding.expect} | {verdict(fr)} |"
         )
     lines.append("")
 
@@ -96,7 +90,7 @@ def render_html(result: CaseResult) -> str:
     case = result.case
     timeline = "".join(_row([_fmt_ts(o.timestamp), o.source, o.summary]) for o in result.timeline)
     findings = "".join(
-        _row([fr.finding.title, fr.finding.severity, fr.finding.expect, _verdict(fr)])
+        _row([fr.finding.title, fr.finding.severity, fr.finding.expect, verdict(fr)])
         for fr in result.findings
     )
     iocs = (

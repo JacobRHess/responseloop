@@ -51,7 +51,9 @@ def _is_confirmed(fr: FindingResult) -> bool:
 
 
 def _is_active(fr: FindingResult) -> bool:
-    """Worth remediating: the artifact was found, or the verdict was a surprise."""
+    """Worth remediating: the artifact was found, or the verdict was a surprise
+    (an expected-absent artifact that turned up, or an expected-present one that
+    did not). A correctly ruled-out finding is not active."""
     return fr.matched or not fr.passed
 
 

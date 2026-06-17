@@ -192,15 +192,18 @@ def _parse_step(raw: object, where: str) -> ResponseStep:
     if isinstance(raw, str):
         if not raw.strip():
             raise CaseError(f"{where}: response step must be a non-empty string")
-        return ResponseStep(text=raw, addresses=())
+        return ResponseStep(text=raw.strip(), addresses=())
     if isinstance(raw, dict):
+        unknown = set(raw) - {"do", "for"}
+        if unknown:
+            raise CaseError(f"{where}: unknown response step key(s) {sorted(unknown)}")
         text = raw.get("do")
         if not isinstance(text, str) or not text.strip():
             raise CaseError(f"{where}: response step 'do' must be a non-empty string")
         addresses = raw.get("for", [])
         if not isinstance(addresses, list) or not all(isinstance(a, str) for a in addresses):
             raise CaseError(f"{where}: response step 'for' must be a list of finding ids")
-        return ResponseStep(text=text, addresses=tuple(addresses))
+        return ResponseStep(text=text.strip(), addresses=tuple(addresses))
     raise CaseError(f"{where}: response step must be a string or a mapping")
 
 
