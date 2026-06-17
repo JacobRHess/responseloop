@@ -9,11 +9,13 @@ from pathlib import Path
 import pytest
 
 from responseloop.analyzers import AnalyzeContext
+from responseloop.analyzers.at_jobs import AtJobsAnalyzer
 from responseloop.analyzers.auth_log import AuthLogAnalyzer
 from responseloop.analyzers.base import read_artifact, read_lines
 from responseloop.analyzers.bash_history import BashHistoryAnalyzer
 from responseloop.analyzers.crontab import CrontabAnalyzer
 from responseloop.analyzers.file_listing import FileListingAnalyzer
+from responseloop.analyzers.ld_preload import LdPreloadAnalyzer
 from responseloop.analyzers.ssh_authorized_keys import SshAuthorizedKeysAnalyzer
 from responseloop.analyzers.suid import SuidAnalyzer
 from responseloop.analyzers.suricata_eve import SuricataEveAnalyzer
@@ -187,6 +189,26 @@ def test_ssh_authorized_keys_handles_options_prefix(tmp_path: Path) -> None:
     assert len(obs) == 1
     assert obs[0].fields["algorithm"] == "ssh-ed25519"
     assert obs[0].fields["comment"] == "root@evil"
+
+
+def test_ld_preload_parses_libraries(tmp_path: Path) -> None:
+    content = "# comment\n/tmp/.cache/libhook.so\n/usr/lib/legit.so /opt/x.so\n"
+    obs = LdPreloadAnalyzer().analyze(_write(tmp_path, content), "p", CTX)
+    assert [o.fields["path"] for o in obs] == [
+        "/tmp/.cache/libhook.so",
+        "/usr/lib/legit.so",
+        "/opt/x.so",
+    ]
+    assert all(o.iocs for o in obs)
+
+
+def test_at_jobs_parses_queue(tmp_path: Path) -> None:
+    content = "3\tSat Jun  7 03:00:00 2026 a analyst\nnonsense\n"
+    obs = AtJobsAnalyzer().analyze(_write(tmp_path, content), "a", CTX)
+    assert len(obs) == 1
+    assert obs[0].fields["user"] == "analyst"
+    assert obs[0].fields["job"] == "3"
+    assert "2026" in obs[0].fields["scheduled"]
 
 
 def test_read_artifact_rejects_oversized(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

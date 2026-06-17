@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0 (unreleased)
+
+More persistence/execution vectors (P11).
+
+- New `ld_preload` and `at_jobs` analyzers.
+- New cases `ld-preload-hijack` (T1574.006) and `at-job-persistence`
+  (T1053.002).
+
+14 cases / 12 analyzers / 13 ATT&CK techniques.
+
 ## 0.9.0 (unreleased)
 
 Coverage beyond purpleloop (P10).
