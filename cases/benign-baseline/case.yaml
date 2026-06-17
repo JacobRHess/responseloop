@@ -53,7 +53,8 @@ findings:
 
 response:
   containment:
-    - None; no malicious activity identified.
+    - do: None; no malicious activity identified.
+      for: [legitimate-login]
   eradication:
     - None.
   recovery:

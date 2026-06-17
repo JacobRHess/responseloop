@@ -9,6 +9,7 @@ from __future__ import annotations
 import html
 
 from responseloop.analyze import CaseResult, FindingResult
+from responseloop.models import ResponseStep
 from responseloop.timeline import format_timestamp as _fmt_ts
 
 
@@ -66,16 +67,11 @@ def render_markdown(result: CaseResult) -> str:
 
     lines.append("## Response")
     lines.append("")
-    for heading, items in (
-        ("Containment", case.response.containment),
-        ("Eradication", case.response.eradication),
-        ("Recovery", case.response.recovery),
-        ("Lessons learned", case.response.lessons),
-    ):
+    for heading, steps in case.response.phases:
         lines.append(f"### {heading}")
         lines.append("")
-        if items:
-            lines.extend(f"- {item}" for item in items)
+        if steps:
+            lines.extend(f"- {step.text}" for step in steps)
         else:
             lines.append("_Not documented._")
         lines.append("")
@@ -87,10 +83,10 @@ def _row(cells: list[str]) -> str:
     return "<tr>" + "".join(f"<td>{html.escape(c)}</td>" for c in cells) + "</tr>"
 
 
-def _section_list(title: str, items: tuple[str, ...]) -> str:
+def _section_list(title: str, steps: tuple[ResponseStep, ...]) -> str:
     body = (
-        "<ul>" + "".join(f"<li>{html.escape(i)}</li>" for i in items) + "</ul>"
-        if items
+        "<ul>" + "".join(f"<li>{html.escape(s.text)}</li>" for s in steps) + "</ul>"
+        if steps
         else "<p><em>Not documented.</em></p>"
     )
     return f"<h3>{html.escape(title)}</h3>{body}"
@@ -108,15 +104,7 @@ def render_html(result: CaseResult) -> str:
         if result.iocs
         else _row(["", "none recovered", ""])
     )
-    response = "".join(
-        _section_list(title, items)
-        for title, items in (
-            ("Containment", case.response.containment),
-            ("Eradication", case.response.eradication),
-            ("Recovery", case.response.recovery),
-            ("Lessons learned", case.response.lessons),
-        )
-    )
+    response = "".join(_section_list(title, steps) for title, steps in case.response.phases)
     return _HTML_TEMPLATE.format(
         title=html.escape(case.title),
         case_id=html.escape(case.id),

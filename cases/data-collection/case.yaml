@@ -43,9 +43,11 @@ findings:
 
 response:
   containment:
-    - Quarantine the staged archive and block outbound transfers from the host.
+    - do: Quarantine the staged archive and block outbound transfers from the host.
+      for: [staged-archive]
   eradication:
-    - Remove the archive and any copies; review what data it contained.
+    - do: Remove the archive and any copies; review what data it contained.
+      for: [staged-archive, archive-command]
   recovery:
     - Assess the exposure of the collected Documents and notify data owners.
   lessons:

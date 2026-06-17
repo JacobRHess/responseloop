@@ -49,7 +49,8 @@ findings:
 
 response:
   containment:
-    - No containment required for discovery alone; correlate with later activity.
+    - do: No containment required for discovery alone; correlate with later activity.
+      for: [account-enumeration, passwd-read, remote-ssh-source]
   eradication:
     - None; discovery leaves no artifact to remove.
   recovery:

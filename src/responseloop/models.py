@@ -58,11 +58,26 @@ class Attack:
 
 
 @dataclass(frozen=True)
+class ResponseStep:
+    text: str
+    addresses: tuple[str, ...]  # finding ids this step remediates; empty = unconditional
+
+
+@dataclass(frozen=True)
 class Response:
-    containment: tuple[str, ...]
-    eradication: tuple[str, ...]
-    recovery: tuple[str, ...]
-    lessons: tuple[str, ...]
+    containment: tuple[ResponseStep, ...]
+    eradication: tuple[ResponseStep, ...]
+    recovery: tuple[ResponseStep, ...]
+    lessons: tuple[ResponseStep, ...]
+
+    @property
+    def phases(self) -> tuple[tuple[str, tuple[ResponseStep, ...]], ...]:
+        return (
+            ("Containment", self.containment),
+            ("Eradication", self.eradication),
+            ("Recovery", self.recovery),
+            ("Lessons learned", self.lessons),
+        )
 
 
 @dataclass(frozen=True)
@@ -171,15 +186,40 @@ def _parse_finding(data: dict[str, Any]) -> Finding:
     )
 
 
+def _parse_step(raw: object, where: str) -> ResponseStep:
+    """A response step is either a plain string (unconditional) or a mapping
+    ``{do: <text>, for: [<finding id>, ...]}`` tying the step to findings."""
+    if isinstance(raw, str):
+        if not raw.strip():
+            raise CaseError(f"{where}: response step must be a non-empty string")
+        return ResponseStep(text=raw, addresses=())
+    if isinstance(raw, dict):
+        text = raw.get("do")
+        if not isinstance(text, str) or not text.strip():
+            raise CaseError(f"{where}: response step 'do' must be a non-empty string")
+        addresses = raw.get("for", [])
+        if not isinstance(addresses, list) or not all(isinstance(a, str) for a in addresses):
+            raise CaseError(f"{where}: response step 'for' must be a list of finding ids")
+        return ResponseStep(text=text, addresses=tuple(addresses))
+    raise CaseError(f"{where}: response step must be a string or a mapping")
+
+
+def _parse_phase(block: dict[str, Any], key: str) -> tuple[ResponseStep, ...]:
+    value = block.get(key, [])
+    if not isinstance(value, list):
+        raise CaseError(f"response.{key}: must be a list")
+    return tuple(_parse_step(item, f"response.{key}") for item in value)
+
+
 def _parse_response(data: dict[str, Any]) -> Response:
     block = data.get("response", {})
     if not isinstance(block, dict):
         raise CaseError("response: must be a mapping")
     return Response(
-        containment=_str_list(block, "containment", "response"),
-        eradication=_str_list(block, "eradication", "response"),
-        recovery=_str_list(block, "recovery", "response"),
-        lessons=_str_list(block, "lessons", "response"),
+        containment=_parse_phase(block, "containment"),
+        eradication=_parse_phase(block, "eradication"),
+        recovery=_parse_phase(block, "recovery"),
+        lessons=_parse_phase(block, "lessons"),
     )
 
 
@@ -217,6 +257,14 @@ def load_case(case_dir: Path, repo_root: Path) -> Case:
     findings = tuple(_parse_finding(f) for f in findings_raw)
     _assert_unique((f.id for f in findings), "finding id")
 
+    response = _parse_response(data)
+    finding_ids = {f.id for f in findings}
+    for _, steps in response.phases:
+        for step in steps:
+            for ref in step.addresses:
+                if ref not in finding_ids:
+                    raise CaseError(f"response: step addresses unknown finding id {ref!r}")
+
     return Case(
         id=case_id,
         title=_require(data, "title", str, "case"),
@@ -225,7 +273,7 @@ def load_case(case_dir: Path, repo_root: Path) -> Case:
         attack=_parse_attack(data),
         evidence=evidence,
         findings=findings,
-        response=_parse_response(data),
+        response=response,
     )
 
 

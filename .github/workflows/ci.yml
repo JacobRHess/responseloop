@@ -41,6 +41,10 @@ jobs:
       - run: uv sync --frozen
       - name: Replay every case and fail on an unexpected finding
         run: uv run responseloop investigate
+      - name: Build response plans and fail on an unremediated confirmed finding
+        run: |
+          mkdir -p build
+          uv run responseloop respond --out build/action-plans.md
       - name: Render reports and coverage dashboard
         run: |
           mkdir -p build

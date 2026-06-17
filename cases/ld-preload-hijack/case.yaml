@@ -44,10 +44,12 @@ findings:
 
 response:
   containment:
-    - Remove the entry from ld.so.preload and isolate the host.
+    - do: Remove the entry from ld.so.preload and isolate the host.
+      for: [preloaded-library, preload-modified]
     - Identify processes loaded with the malicious library.
   eradication:
-    - Delete the library and confirm ld.so.preload is empty or expected.
+    - do: Delete the library and confirm ld.so.preload is empty or expected.
+      for: [preloaded-library]
   recovery:
     - Re-baseline ld.so.preload and restart affected services.
   lessons:

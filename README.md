@@ -47,6 +47,7 @@ responseloop list                              # list investigation cases
 responseloop investigate                       # run every case, exit non-zero on a surprise
 responseloop investigate --case linux-privesc  # one case
 responseloop report --case linux-privesc --format html --out report.html
+responseloop respond                           # finding-conditioned IR action plans, exit non-zero on an unremediated finding
 responseloop export --case linux-persistence   # confirmed indicators as Sigma rules
 responseloop export --format stix               # ... or as a STIX 2.1 bundle
 responseloop correlate                         # link cases into intrusion campaigns
@@ -87,6 +88,18 @@ into campaigns and merges their events into one timeline, so the suite reads as
 one story instead of ten unrelated incidents. The link is evidence-driven: it
 exists only when two cases genuinely share an observed indicator, so the benign
 baseline and self-contained cases stay separate.
+
+## Responding: a finding-conditioned action plan
+
+`investigate` says what happened; `respond` says what to do about it. Every case
+carries containment / eradication / recovery / lessons steps, and a step can name
+the finding(s) it remediates (`for: [<finding id>]`). `respond` then builds an
+action plan driven by what the case actually confirmed: a step tied to a
+confirmed finding is required, a step tied only to ruled-out findings is dropped
+as not applicable, and a confirmed finding that no step remediates is a coverage
+gap that exits non-zero. The CI loop runs `respond` over every case, so a new
+finding added without a matching response step fails the build — the same "fails
+on a surprise" guarantee the rest of the loop holds, now applied to the response.
 
 ## Closing the loop: indicator export
 

@@ -55,11 +55,14 @@ findings:
 
 response:
   containment:
-    - Disable the analyst crontab and isolate victim01 from the network.
+    - do: Disable the analyst crontab and isolate victim01 from the network.
+      for: [cron-payload-entry, cron-install-in-history]
     - Kill any running process spawned from /tmp/.sysupdate.
   eradication:
-    - Remove the cron entry and the /tmp/.sysupdate payload directory.
-    - Rotate the analyst credentials and audit authorized_keys.
+    - do: Remove the cron entry and the /tmp/.sysupdate payload directory.
+      for: [cron-payload-entry]
+    - do: Rotate the analyst credentials and audit authorized_keys.
+      for: [remote-ssh-source]
   recovery:
     - Restore the analyst crontab from a known-good baseline.
     - Return victim01 to service after confirming no scheduled payloads remain.
