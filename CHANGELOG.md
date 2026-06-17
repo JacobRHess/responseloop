@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.12.0 (unreleased)
+
+Plaso super-timeline engine (P13).
+
+- New `supertimeline` command runs Plaso (log2timeline + psort) over a case's
+  evidence in the official container and parses the JSON-line super-timeline.
+- A dedicated CI job runs the real Plaso engine against committed evidence on
+  every change. Command building and psort parsing are unit tested offline; the
+  shared runner now captures stdout.
+
 ## 0.11.0 (unreleased)
 
 Incident severity scoring (P12).

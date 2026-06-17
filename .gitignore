@@ -12,3 +12,6 @@ build/
 # Generated reports and acquired (non-fixture) evidence
 *.report.html
 /scratch/
+/plaso-out/
+*.plaso
+timeline.jsonl

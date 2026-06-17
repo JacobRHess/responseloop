@@ -29,7 +29,8 @@ class AcquireError(RuntimeError):
 @dataclass(frozen=True)
 class RunOutcome:
     returncode: int
-    stderr: str
+    stderr: str = ""
+    stdout: str = ""
 
 
 class CommandRunner(Protocol):
@@ -37,20 +38,22 @@ class CommandRunner(Protocol):
 
 
 class DockerRunner:
-    """Default runner: invoke ``docker`` resolved from PATH, never via a shell."""
+    """Default runner: resolve ``argv[0]`` on PATH and run it, never via a shell."""
 
     def run(self, argv: list[str]) -> RunOutcome:
-        docker = shutil.which(argv[0])
-        if docker is None:
+        binary = shutil.which(argv[0])
+        if binary is None:
             raise AcquireError(f"{argv[0]!r} not found on PATH")
-        # argv is validated (container regex + absolute-path check) and no shell is used.
+        # argv is validated by callers and no shell is used.
         proc = subprocess.run(  # noqa: S603  # nosec B603
-            [docker, *argv[1:]],
+            [binary, *argv[1:]],
             capture_output=True,
             text=True,
             check=False,
         )
-        return RunOutcome(returncode=proc.returncode, stderr=proc.stderr.strip())
+        return RunOutcome(
+            returncode=proc.returncode, stderr=proc.stderr.strip(), stdout=proc.stdout
+        )
 
 
 @dataclass(frozen=True)

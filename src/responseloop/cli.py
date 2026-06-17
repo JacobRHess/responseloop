@@ -13,7 +13,9 @@ from responseloop.correlate import correlate, render_campaigns
 from responseloop.coverage import coverage_html, coverage_map, navigator_json
 from responseloop.export import to_sigma, to_stix
 from responseloop.models import Case, CaseError, load_all_cases, load_case
+from responseloop.plaso import PlasoError, build_super_timeline
 from responseloop.report import render_html, render_markdown
+from responseloop.timeline import format_timestamp
 
 
 def _cases_root(arg: str) -> Path:
@@ -142,6 +144,25 @@ def _cmd_coverage(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_supertimeline(args: argparse.Namespace) -> int:
+    cases_root = _cases_root(args.cases)
+    case = _load_one(cases_root, args.case)
+    evidence_dir = cases_root / case.id / "evidence"
+    storage_dir = Path(args.storage)
+    events = build_super_timeline(evidence_dir, storage_dir)
+    lines = [
+        f"{format_timestamp(event.timestamp)}\t{event.data_type}\t{event.message}"
+        for event in events
+    ]
+    rendered = "\n".join(lines) + ("\n" if lines else "")
+    if args.out:
+        Path(args.out).write_text(rendered, encoding="utf-8")
+        print(f"wrote {args.out} ({len(events)} events)")
+    else:
+        print(rendered)
+    return 0
+
+
 def _cmd_acquire(args: argparse.Namespace) -> int:
     cases_root = _cases_root(args.cases)
     case = _load_one(cases_root, args.case)
@@ -186,6 +207,14 @@ def _build_parser() -> argparse.ArgumentParser:
     coverage_p.add_argument("--html", help="write an HTML coverage index")
     coverage_p.set_defaults(func=_cmd_coverage)
 
+    supertimeline_p = sub.add_parser(
+        "supertimeline", help="build a Plaso super-timeline for a case (needs Docker)"
+    )
+    supertimeline_p.add_argument("--case", required=True)
+    supertimeline_p.add_argument("--storage", default="plaso-out", help="Plaso storage dir")
+    supertimeline_p.add_argument("--out", help="output file (default: stdout)")
+    supertimeline_p.set_defaults(func=_cmd_supertimeline)
+
     acquire_p = sub.add_parser("acquire", help="copy evidence from a live victim container")
     acquire_p.add_argument("--case", required=True)
     acquire_p.add_argument("--container", default="pl-victim")
@@ -200,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         result: int = args.func(args)
-    except (CaseError, AcquireError) as exc:
+    except (CaseError, AcquireError, PlasoError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     return result

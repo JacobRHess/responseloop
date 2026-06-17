@@ -51,7 +51,19 @@ responseloop export --case linux-persistence   # confirmed indicators as Sigma r
 responseloop export --format stix               # ... or as a STIX 2.1 bundle
 responseloop correlate                         # link cases into intrusion campaigns
 responseloop coverage --html index.html        # ATT&CK coverage dashboard + report index
+responseloop supertimeline --case linux-persistence  # Plaso super-timeline (needs Docker)
 ```
+
+## Super-timeline (Plaso)
+
+The built-in timeline is a focused, deterministic reconstruction from the
+analyzers. For a full forensic super-timeline, `supertimeline` runs the
+industry-standard [Plaso](https://github.com/log2timeline/plaso) engine
+(`log2timeline` + `psort`) over a case's evidence in the official Plaso
+container and parses its JSON-line output. A dedicated CI job runs Plaso against
+committed evidence on every change, so the integration is exercised by the real
+engine — the same "replay through a real engine in CI" guarantee as the rest of
+the suite.
 
 ## Correlating an intrusion
 

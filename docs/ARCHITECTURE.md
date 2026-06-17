@@ -25,8 +25,9 @@ case.yaml + evidence/  ->  models.load_case  ->  analyze.investigate  ->  report
 | `export.py` | Turn confirmed, `ioc`-flagged indicators into deterministic Sigma rules or a STIX 2.1 bundle. |
 | `correlate.py` | Link cases that share a network pivot into intrusion campaigns. |
 | `coverage.py` | ATT&CK Navigator layer and an HTML index linking every case report. |
+| `plaso.py` | Run the Plaso super-timeline engine (log2timeline + psort) and parse its output. |
 | `acquire.py` | Copy evidence out of a live purpleloop victim container (the coupling seam). |
-| `cli.py` | `list` / `investigate` / `report` / `export` / `correlate` / `coverage` / `acquire`. |
+| `cli.py` | `list` / `investigate` / `report` / `export` / `correlate` / `coverage` / `supertimeline` / `acquire`. |
 
 ## Case format
 
