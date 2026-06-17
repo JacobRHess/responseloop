@@ -15,6 +15,8 @@ from responseloop.export import to_sigma, to_stix
 from responseloop.models import Case, CaseError, load_all_cases, load_case
 from responseloop.plaso import PlasoError, build_super_timeline
 from responseloop.report import render_html, render_markdown
+from responseloop.respond import build_plan, plan_json
+from responseloop.respond import render_markdown as render_plan_markdown
 from responseloop.timeline import format_timestamp
 from responseloop.volatility import VolatilityError, list_processes
 
@@ -113,6 +115,33 @@ def _cmd_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_respond(args: argparse.Namespace) -> int:
+    cases_root = _cases_root(args.cases)
+    cases = (
+        [_load_one(cases_root, args.case)]
+        if args.case
+        else load_all_cases(cases_root, repo_root=cases_root.parent)
+    )
+    plans = [build_plan(investigate(case)) for case in cases]
+    if args.json:
+        print(json.dumps([plan_json(p) for p in plans], indent=2))
+    else:
+        rendered = "\n\n".join(render_plan_markdown(p) for p in plans)
+        if args.out:
+            Path(args.out).write_text(rendered, encoding="utf-8")
+            print(f"wrote {args.out}")
+        else:
+            print(rendered)
+    gapped = [p for p in plans if p.has_gaps]
+    for plan in gapped:
+        print(
+            f"error: {plan.case_id}: confirmed findings without a remediation step: "
+            f"{', '.join(plan.gaps)}",
+            file=sys.stderr,
+        )
+    return 1 if gapped else 0
+
+
 def _cmd_correlate(args: argparse.Namespace) -> int:
     cases_root = _cases_root(args.cases)
     cases = load_all_cases(cases_root, repo_root=cases_root.parent)
@@ -206,6 +235,14 @@ def _build_parser() -> argparse.ArgumentParser:
     export_p.add_argument("--format", choices=("sigma", "stix"), default="sigma")
     export_p.add_argument("--out", help="output file (default: stdout)")
     export_p.set_defaults(func=_cmd_export)
+
+    respond_p = sub.add_parser(
+        "respond", help="build a finding-conditioned incident-response action plan"
+    )
+    respond_p.add_argument("--case", help="a single case id (default: all)")
+    respond_p.add_argument("--json", action="store_true", help="emit JSON")
+    respond_p.add_argument("--out", help="output file (default: stdout)")
+    respond_p.set_defaults(func=_cmd_respond)
 
     correlate_p = sub.add_parser("correlate", help="link cases into intrusion campaigns")
     correlate_p.add_argument("--out", help="output file (default: stdout)")

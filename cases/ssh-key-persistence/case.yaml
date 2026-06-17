@@ -43,10 +43,12 @@ findings:
 
 response:
   containment:
-    - Remove the unauthorized key and terminate sessions using it.
+    - do: Remove the unauthorized key and terminate sessions using it.
+      for: [rogue-authorized-key]
     - Isolate the host and review access from the key's source.
   eradication:
-    - Audit all authorized_keys on the host and rotate the analyst credentials.
+    - do: Audit all authorized_keys on the host and rotate the analyst credentials.
+      for: [rogue-authorized-key, key-added-in-history]
   recovery:
     - Restore authorized_keys from a known-good baseline.
   lessons:

@@ -29,9 +29,11 @@ findings:
 
 response:
   containment:
-    - Sinkhole or block the parent domain and isolate the beaconing host.
+    - do: Sinkhole or block the parent domain and isolate the beaconing host.
+      for: [dns-beacon]
   eradication:
-    - Locate and remove the implant driving the queries.
+    - do: Locate and remove the implant driving the queries.
+      for: [dns-beacon]
   recovery:
     - Rebuild the host if the implant cannot be cleanly removed.
   lessons:

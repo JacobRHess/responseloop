@@ -56,10 +56,13 @@ findings:
 
 response:
   containment:
-    - Remove the setuid bit and quarantine /home/analyst/.cache/bash.
-    - Suspend the analyst session and review concurrent root activity.
+    - do: Remove the setuid bit and quarantine /home/analyst/.cache/bash.
+      for: [rogue-suid-binary]
+    - do: Suspend the analyst session and review concurrent root activity.
+      for: [setuid-set-in-history]
   eradication:
-    - Delete the rogue binary and scan for other unexpected setuid files.
+    - do: Delete the rogue binary and scan for other unexpected setuid files.
+      for: [rogue-suid-binary]
     - Rotate analyst credentials and review sudo grants.
   recovery:
     - Re-baseline the host's setuid inventory against the gold image.

@@ -40,9 +40,11 @@ findings:
 
 response:
   containment:
-    - Remove the pending job with atrm and isolate the host.
+    - do: Remove the pending job with atrm and isolate the host.
+      for: [pending-at-job, at-scheduled-in-history]
   eradication:
-    - Delete the payload the job would run and audit the at queue.
+    - do: Delete the payload the job would run and audit the at queue.
+      for: [pending-at-job]
   recovery:
     - Confirm the at queue is clear and restore from baseline if needed.
   lessons:

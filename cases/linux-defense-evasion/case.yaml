@@ -49,7 +49,8 @@ findings:
 
 response:
   containment:
-    - Preserve a forensic copy of the host before further interaction.
+    - do: Preserve a forensic copy of the host before further interaction.
+      for: [auth-log-truncated, journal-vacuumed]
     - Pull authentication evidence from the central log collector, not the host.
   eradication:
     - None on the host; the local logs are already destroyed.

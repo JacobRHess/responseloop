@@ -44,10 +44,12 @@ findings:
 
 response:
   containment:
-    - Stop and disable the service and isolate the host.
+    - do: Stop and disable the service and isolate the host.
+      for: [rogue-systemd-exec, service-enabled]
     - Kill the running implant and remove the /dev/shm payload.
   eradication:
-    - Delete the unit file, reload systemd, and confirm no other rogue units.
+    - do: Delete the unit file, reload systemd, and confirm no other rogue units.
+      for: [rogue-systemd-exec]
   recovery:
     - Re-baseline enabled services against the gold image.
   lessons:

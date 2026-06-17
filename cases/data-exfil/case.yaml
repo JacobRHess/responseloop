@@ -30,9 +30,11 @@ findings:
 
 response:
   containment:
-    - Block egress to the destination address and isolate the source host.
+    - do: Block egress to the destination address and isolate the source host.
+      for: [bulk-outbound]
   eradication:
-    - Identify and remove the staging archive and the process that sent it.
+    - do: Identify and remove the staging archive and the process that sent it.
+      for: [bulk-outbound]
   recovery:
     - Assess what data left the network and engage data-owner notification.
   lessons:

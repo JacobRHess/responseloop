@@ -28,10 +28,12 @@ findings:
 
 response:
   containment:
-    - Disable the source host's SSH access and revoke any reused keys.
+    - do: Disable the source host's SSH access and revoke any reused keys.
+      for: [ssh-fanout]
     - Triage each target host for follow-on activity.
   eradication:
-    - Remove attacker-placed keys and sessions across the fan-out targets.
+    - do: Remove attacker-placed keys and sessions across the fan-out targets.
+      for: [ssh-fanout]
   recovery:
     - Rotate credentials and keys used across the affected hosts.
   lessons:
