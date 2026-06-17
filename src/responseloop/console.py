@@ -119,71 +119,64 @@ _TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>responseloop console</title>
+<title>responseloop incident suite</title>
 <style>
 :root {
-  --bg: #0f1419; --panel: #171c24; --line: #273140; --muted: #8b97a7;
-  --text: #e6edf3; --accent: #4ea1ff;
-  --clean: #6b7785; --low: #2e7d32; --medium: #b88300; --high: #c5392f;
-  --confirmed: #c5392f; --ruledout: #2e7d32; --unexpected: #8957e5;
+  --bg: #15171b; --hover: #1c1f25; --active: #21252c;
+  --rule: #2d313a; --hair: #23262d; --muted: #8b919c; --text: #d7dae0;
+  --confirmed: #ef5b5b; --ruled: #5cb37a; --unexpected: #b292f0;
 }
 * { box-sizing: border-box; }
-body { margin: 0; font: 14px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
-header { display: flex; align-items: baseline; gap: 1rem; padding: .8rem 1.2rem;
-  background: var(--panel); border-bottom: 1px solid var(--line); }
-header h1 { font-size: 1.05rem; margin: 0; letter-spacing: .02em; }
-header h1 b { color: var(--accent); }
-header .stats { color: var(--muted); font-size: .85rem; }
-nav { display: flex; gap: .4rem; margin-left: auto; }
-nav button { background: transparent; color: var(--muted); border: 1px solid transparent;
-  padding: .25rem .7rem; border-radius: 999px; cursor: pointer; font: inherit; }
-nav button.active { color: var(--text); border-color: var(--line); background: var(--bg); }
-.layout { display: flex; min-height: calc(100vh - 53px); }
-aside { width: 17rem; flex: none; border-right: 1px solid var(--line); background: var(--panel);
-  overflow-y: auto; }
-aside .item { padding: .55rem .9rem; border-bottom: 1px solid var(--line); cursor: pointer; }
-aside .item:hover { background: var(--bg); }
-aside .item.active { background: var(--bg); border-left: 3px solid var(--accent);
-  padding-left: calc(.9rem - 3px); }
-aside .item .t { font-weight: 600; }
-aside .item .m { color: var(--muted); font-size: .78rem; margin-top: .15rem;
-  display: flex; gap: .4rem; align-items: center; }
-main { flex: 1; padding: 1.4rem 1.8rem; overflow-y: auto; max-width: 64rem; }
-.pill { display: inline-block; padding: .05rem .5rem; border-radius: 999px; font-size: .72rem;
-  font-weight: 700; letter-spacing: .03em; color: #fff; }
-.band-clean { background: var(--clean); } .band-low { background: var(--low); }
-.band-medium { background: var(--medium); } .band-high { background: var(--high); }
-.v-CONFIRMED { background: var(--confirmed); } .v-RULED { background: var(--ruledout); }
-.v-UNEXPECTED { background: var(--unexpected); }
-h2.case-title { margin: 0 0 .2rem; font-size: 1.4rem; }
-.subtle { color: var(--muted); }
-.chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: .5rem 0; }
-.chip { background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
-  padding: .1rem .5rem; font-size: .78rem; color: var(--muted); }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-  padding: 1rem 1.1rem; margin: 1rem 0; }
-.card h3 { margin: 0 0 .7rem; font-size: .95rem; text-transform: uppercase;
-  letter-spacing: .05em; color: var(--muted); }
-table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; padding: .4rem .55rem; border-bottom: 1px solid var(--line);
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, sans-serif; }
+.mono, code, .id { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+header { display: flex; align-items: baseline; gap: 1rem; padding: .6rem 1.5rem;
+  border-bottom: 1px solid var(--rule); }
+header h1 { margin: 0; font-size: .92rem; font-weight: 700; letter-spacing: .01em; }
+header .stats { color: var(--muted); font-size: .81rem; }
+nav { margin-left: auto; display: flex; gap: 1.2rem; }
+nav a { color: var(--muted); cursor: pointer; font-size: .84rem; padding-bottom: 3px;
+  border-bottom: 2px solid transparent; }
+nav a.active { color: var(--text); border-bottom-color: var(--text); }
+.layout { display: flex; align-items: flex-start; }
+aside { width: 19rem; flex: none; border-right: 1px solid var(--rule);
+  position: sticky; top: 0; align-self: stretch; max-height: 100vh; overflow-y: auto; }
+aside .item { padding: .45rem 1.1rem; cursor: pointer; border-bottom: 1px solid var(--hair); }
+aside .item:hover { background: var(--hover); }
+aside .item.active { background: var(--active); box-shadow: inset 3px 0 0 var(--text); }
+aside .item .t { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .84rem; }
+aside .item .m { color: var(--muted); font-size: .74rem; margin-top: .1rem; }
+main { flex: 1; padding: 1.3rem 2rem 3rem; max-width: 58rem; }
+h2.case-title { margin: 0 0 .15rem; font-size: 1.18rem; font-weight: 700; }
+h2.case-title .id { color: var(--muted); font-weight: 400; }
+.sub { color: var(--muted); font-size: .85rem; margin: 0 0 1.3rem; }
+.section { margin: 1.5rem 0; }
+.section > h3 { font-size: .73rem; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--muted); margin: 0 0 .55rem; padding-bottom: .25rem;
+  border-bottom: 1px solid var(--rule); }
+.section p { margin: .3rem 0; max-width: 52rem; }
+table { border-collapse: collapse; width: 100%; font-size: .87rem; }
+th, td { text-align: left; padding: .3rem .9rem .3rem 0; border-bottom: 1px solid var(--hair);
   vertical-align: top; }
-th { color: var(--muted); font-weight: 600; font-size: .8rem; }
-code { background: var(--bg); border: 1px solid var(--line); border-radius: 4px;
-  padding: 0 .25rem; font-size: .85em; }
-.plan-phase { margin-bottom: .9rem; }
-.plan-phase h4 { margin: 0 0 .35rem; font-size: .9rem; }
-.step { display: flex; gap: .5rem; padding: .25rem 0; }
-.step .box { color: var(--accent); }
-.step.skip { color: var(--muted); text-decoration: line-through; }
-.step .for { color: var(--muted); font-size: .78rem; text-decoration: none; }
-.gap { color: var(--high); font-weight: 600; }
-.matrix td .b { font-size: .78rem; }
+th { color: var(--muted); font-weight: 600; font-size: .77rem; letter-spacing: .02em; }
+td.id, td .id { white-space: nowrap; }
+.v-CONFIRMED { color: var(--confirmed); font-weight: 700; }
+.v-RULED { color: var(--ruled); font-weight: 700; }
+.v-UNEXPECTED { color: var(--unexpected); font-weight: 700; }
+.plan-phase { margin: 0 0 .55rem; }
+.plan-phase .label { display: inline-block; min-width: 8.5rem; color: var(--muted);
+  font-size: .73rem; letter-spacing: .06em; text-transform: uppercase; }
+.steps { margin: .15rem 0 .5rem; padding: 0; list-style: none; }
+.steps li { padding: .1rem 0 .1rem 1rem; text-indent: -1rem; }
+.steps li.skip { color: var(--muted); }
+.steps li .note { color: var(--muted); }
+.gap { color: var(--confirmed); font-weight: 700; margin: 0 0 .6rem; }
 .empty { color: var(--muted); font-style: italic; }
 </style>
 </head>
 <body>
 <header>
-  <h1><b>responseloop</b> console</h1>
+  <h1>responseloop &mdash; incident suite</h1>
   <span class="stats" id="stats"></span>
   <nav id="nav"></nav>
 </header>
@@ -200,15 +193,14 @@ const el = (tag, cls, text) => {
   if (text !== undefined) n.textContent = text;
   return n;
 };
-const bandClass = b => "pill band-" + b;
-const verdictClass = v => "pill v-" + v.split(" ")[0];
+const verdictClass = v => "v-" + v.split(" ")[0];
 let view = "cases", current = 0;
 
 function setStats() {
   const s = DATA.summary;
   document.getElementById("stats").textContent =
-    s.cases + " cases · " + s.techniques + " ATT&CK techniques · " +
-    s.confirmed + " confirmed findings · " + s.campaigns + " campaign(s)";
+    s.cases + " cases, " + s.techniques + " ATT&CK techniques, " +
+    s.confirmed + " confirmed findings, " + s.campaigns + " campaign(s)";
 }
 
 function setNav() {
@@ -216,9 +208,9 @@ function setNav() {
   nav.textContent = "";
   const tabs = [["cases", "Cases"], ["coverage", "Coverage"], ["campaigns", "Campaigns"]];
   tabs.forEach(([k, label]) => {
-    const b = el("button", view === k ? "active" : "", label);
-    b.onclick = () => { view = k; render(); };
-    nav.appendChild(b);
+    const a = el("a", view === k ? "active" : "", label);
+    a.onclick = () => { view = k; render(); };
+    nav.appendChild(a);
   });
 }
 
@@ -229,21 +221,18 @@ function renderSidebar() {
   aside.style.display = "";
   DATA.cases.forEach((c, i) => {
     const item = el("div", "item" + (i === current ? " active" : ""));
-    item.appendChild(el("div", "t", c.title));
-    const m = el("div", "m");
-    m.appendChild(el("span", bandClass(c.severity_band), c.severity_band));
-    m.appendChild(el("span", null, c.techniques.join(", ")));
-    item.appendChild(m);
+    item.appendChild(el("div", "t", c.id));
+    item.appendChild(el("div", "m", c.severity_band + " · " + c.techniques.join(", ")));
     item.onclick = () => { current = i; render(); };
     aside.appendChild(item);
   });
 }
 
 function section(title, node) {
-  const card = el("div", "card");
-  card.appendChild(el("h3", null, title));
-  card.appendChild(node);
-  return card;
+  const s = el("div", "section");
+  s.appendChild(el("h3", null, title));
+  s.appendChild(node);
+  return s;
 }
 
 function tableFrom(headers, rows) {
@@ -265,21 +254,20 @@ function tableFrom(headers, rows) {
   return t;
 }
 
+function mono(text) { return el("span", "id", text); }
+
 function renderCase() {
   const m = document.getElementById("main");
   m.textContent = "";
   const c = DATA.cases[current];
 
-  m.appendChild(el("h2", "case-title", c.title));
-  const head = el("div");
-  head.appendChild(el("span", bandClass(c.severity_band),
-    c.severity_band + " · " + c.severity_score));
-  head.appendChild(document.createTextNode(" "));
-  head.appendChild(el("span", "subtle", " scenario " + c.scenario));
-  m.appendChild(head);
-  const chips = el("div", "chips");
-  c.techniques.forEach(t => chips.appendChild(el("span", "chip", t)));
-  m.appendChild(chips);
+  const title = el("h2", "case-title");
+  title.appendChild(mono(c.id));
+  title.appendChild(document.createTextNode("  —  " + c.title));
+  m.appendChild(title);
+  m.appendChild(el("p", "sub",
+    "severity " + c.severity_score + " (" + c.severity_band + ")  ·  scenario " +
+    c.scenario + "  ·  ATT&CK " + c.techniques.join(", ")));
 
   m.appendChild(section("Summary", el("p", null, c.summary)));
 
@@ -290,13 +278,12 @@ function renderCase() {
 
   m.appendChild(section("Timeline", tableFrom(
     ["Time (UTC)", "Source", "Event"],
-    c.timeline.map(o => [o.ts, o.source, o.summary]))));
+    c.timeline.map(o => [mono(o.ts), o.source, o.summary]))));
 
   if (c.iocs.length) {
     m.appendChild(section("Indicators of compromise", tableFrom(
       ["Type", "Value", "Context"],
-      c.iocs.map(i => { const code = el("code", null, i.value);
-        return [i.type, code, i.context]; }))));
+      c.iocs.map(i => [i.type, mono(i.value), i.context]))));
   }
 
   const plan = el("div");
@@ -306,34 +293,36 @@ function renderCase() {
   }
   c.plan.phases.forEach(ph => {
     const box = el("div", "plan-phase");
-    box.appendChild(el("h4", null, ph.heading));
-    if (!ph.steps.length) { box.appendChild(el("div", "empty", "None documented.")); }
+    box.appendChild(el("span", "label", ph.heading));
+    const ul = el("ul", "steps");
+    if (!ph.steps.length) {
+      ul.appendChild(el("li", "skip", "none documented"));
+    }
     ph.steps.forEach(s => {
-      const row = el("div", "step" + (s.required ? "" : " skip"));
-      row.appendChild(el("span", "box", s.required ? "☐" : "☒"));
-      const txt = el("span", null, s.text);
+      const li = el("li", s.required ? "" : "skip");
+      li.appendChild(document.createTextNode(s.text));
       if (s.required && s.addresses.length) {
-        txt.appendChild(el("span", "for", "  (addresses " + s.addresses.join(", ") + ")"));
+        li.appendChild(el("span", "note", "  (addresses " + s.addresses.join(", ") + ")"));
       } else if (!s.required) {
-        txt.appendChild(el("span", "for", "  — " + s.reason));
+        li.appendChild(el("span", "note", "  — " + s.reason));
       }
-      row.appendChild(txt);
-      box.appendChild(row);
+      ul.appendChild(li);
     });
+    box.appendChild(ul);
     plan.appendChild(box);
   });
-  m.appendChild(section("Response action plan", plan));
+  m.appendChild(section("Response plan", plan));
 }
 
 function renderCoverage() {
   const m = document.getElementById("main");
   m.textContent = "";
   m.appendChild(el("h2", "case-title", "ATT&CK coverage"));
-  m.appendChild(el("p", "subtle",
+  m.appendChild(el("p", "sub",
     DATA.coverage.length + " techniques across " + DATA.summary.cases + " cases"));
   m.appendChild(section("Techniques", tableFrom(
     ["Technique", "Investigated by"],
-    DATA.coverage.map(r => [el("code", null, r.technique), r.cases.join(", ")]))));
+    DATA.coverage.map(r => [mono(r.technique), r.cases.join(", ")]))));
 }
 
 function renderCampaigns() {
@@ -347,15 +336,13 @@ function renderCampaigns() {
   DATA.campaigns.forEach(c => {
     const body = el("div");
     body.appendChild(el("p", null, "Cases: " + c.case_ids.join(", ")));
-    const chips = el("div", "chips");
-    c.techniques.forEach(t => chips.appendChild(el("span", "chip", t)));
-    body.appendChild(chips);
-    const piv = el("p", "subtle", "Shared pivots: " +
-      c.pivots.map(p => p.type + " " + p.value).join(", "));
-    body.appendChild(piv);
+    body.appendChild(el("p", "sub",
+      "ATT&CK " + c.techniques.join(", ") + "  ·  shared pivots: " +
+      c.pivots.map(p => p.type + " " + p.value).join(", ")));
     body.appendChild(tableFrom(["Time (UTC)", "Case", "Event"],
-      c.timeline.map(e => [e.ts, e.case, e.summary])));
-    m.appendChild(section("Campaign " + c.index + " — " + c.case_ids.length + " linked", body));
+      c.timeline.map(e => [mono(e.ts), e.case, e.summary])));
+    m.appendChild(section(
+      "Campaign " + c.index + " — " + c.case_ids.length + " linked investigations", body));
   });
 }
 
