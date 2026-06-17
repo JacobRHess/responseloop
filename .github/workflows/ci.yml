@@ -63,11 +63,16 @@ jobs:
           persist-credentials: false
       - name: Build a real Plaso super-timeline from committed evidence
         run: |
+          set +e  # log2timeline returns non-zero on extraction warnings; judge by output
           mkdir -p plaso-out
           docker run --rm -v "$PWD/cases/linux-persistence/evidence:/data:ro" \
             -v "$PWD/plaso-out:/out" log2timeline/plaso:20240308 \
             log2timeline.py --status_view none --storage-file /out/timeline.plaso /data
+          echo "log2timeline exit=$?"
+          ls -la plaso-out
           docker run --rm -v "$PWD/plaso-out:/out" log2timeline/plaso:20240308 \
-            psort.py -o json_line /out/timeline.plaso > timeline.jsonl
+            psort.py -o json_line /out/timeline.plaso > timeline.jsonl 2> psort.err
+          echo "psort exit=$?"
+          echo "--- psort stderr ---"; cat psort.err
+          echo "--- super-timeline events: $(wc -l < timeline.jsonl) ---"
           test -s timeline.jsonl
-          echo "super-timeline events: $(wc -l < timeline.jsonl)"
